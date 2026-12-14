@@ -5,7 +5,7 @@ import { MathUtils } from 'three';
 
 const modelUrl = '/images/home/floating-glasses.glb';
 const tilt = MathUtils.degToRad(10);
-const rest = [.23, .36, -.10];
+const rest = [.35, .44, -.15];
 const clampAxis = (value) => MathUtils.clamp(value, -1, 1);
 
 class SceneBoundary extends Component {
