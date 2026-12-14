@@ -1,0 +1,102 @@
+.catalog-page { padding-block: clamp(2.5rem, 7vw, 5.8rem); }
+*[hidden] { display: none !important; }
+.catalog-kicker { margin: 0 0 .7rem; color: var(--accent); font-size: .75rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+.catalog-disclaimer { max-width: 58rem; margin: 1rem 0 0; color: var(--muted); font-size: .84rem; }
+
+
+
+.catalog-category__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.25rem; row-gap: 2.3rem; }
+.catalog-empty { margin: 2rem 0; padding: 2.5rem; background: var(--care); color: var(--muted); text-align: center; }
+
+.product-card { min-width: 0; }
+.product-card__media { position: relative; display: block; overflow: hidden; aspect-ratio: .88; background: var(--product-mat); color: inherit; text-decoration: none; }
+.product-card__media img { width: 100%; height: 100%; object-fit: contain; transition: transform .5s cubic-bezier(.2,.75,.25,1); }
+.product-card__media:hover img { transform: scale(1.035); }
+.product-card__image-label { position: absolute; right: .65rem; bottom: .65rem; padding: .35rem .55rem; border-radius: 99rem; background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--muted); font-size: .68rem; font-weight: 700; }
+.product-card__body { padding: .9rem 0 0; }
+.product-card__heading { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.product-card__category { margin: 0 0 .35rem; color: var(--muted); font-size: .73rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.product-card h3 { margin: 0; font: 600 1.35rem/1.1 "Bricolage Grotesque Variable", sans-serif; letter-spacing: -.025em; }
+.product-card__brand { color: var(--muted); font-size: .83rem; }
+.product-card__footer { margin-top: .5rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.product-card__price { font-size: .9rem; font-weight: 750; }
+.product-card__link { color: var(--accent); font-size: .83rem; font-weight: 750; text-decoration: none; }
+.product-card__link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.product-card--featured .product-card__media { aspect-ratio: 1; }
+
+.product-detail { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(20rem, .85fr); gap: clamp(2rem, 7vw, 6rem); align-items: start; padding-block: clamp(2rem, 6vw, 5rem); }
+.product-detail__image { position: relative; overflow: hidden; border-radius: .75rem; background: var(--product-mat); }
+.product-detail__image img { width: 100%; max-height: 46rem; aspect-ratio: .95; object-fit: contain; }
+.product-detail__image span { position: absolute; right: .8rem; bottom: .8rem; padding: .4rem .65rem; border-radius: 99rem; background: var(--surface); color: var(--muted); font-size: .72rem; font-weight: 700; }
+.product-detail__crumb { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 2rem; color: var(--muted); font-size: .83rem; }
+.product-detail__crumb a { text-underline-offset: .2em; }
+.product-detail h1 { margin: 0 0 .5rem; font: 500 clamp(2.8rem, 6vw, 5.2rem)/.98 "Bricolage Grotesque Variable", sans-serif; letter-spacing: -.06em; }
+.product-detail__brand { margin: 0 0 1.2rem; color: var(--muted); }
+.product-detail__summary { max-width: 36rem; color: var(--muted); }
+.product-detail__price { margin: 1.5rem 0; font-size: 1.05rem; font-weight: 750; }
+.product-detail__form { display: grid; gap: 1rem; margin-top: 1.8rem; }
+.product-detail__field { display: grid; gap: .4rem; font-size: .84rem; font-weight: 750; }
+.product-detail__field select { min-height: 3rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: var(--ink); }
+.catalog-button { display: inline-flex; justify-content: center; align-items: center; min-height: 3.1rem; padding: .7rem 1.25rem; border: 1px solid var(--accent); border-radius: 99rem; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 750; text-align: center; text-decoration: none; cursor: pointer; }
+.catalog-button:hover { filter: brightness(1.06); }
+.catalog-button:disabled { cursor: not-allowed; opacity: .6; }
+.product-detail__status { min-height: 1.5rem; margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }
+.product-detail__note { margin: 1.5rem 0 0; padding: .8rem 1rem; border-left: 3px solid var(--accent); background: var(--care); color: var(--muted); font-size: .86rem; }
+
+.cart-page { padding-block: clamp(2.5rem, 7vw, 5.5rem); }
+.cart-page__heading { margin-bottom: 2rem; }
+.cart-page__heading h1 { margin: 0; font: 500 clamp(3rem, 6vw, 5.5rem)/1 "Bricolage Grotesque Variable", sans-serif; letter-spacing: -.06em; }
+.cart-page__note { max-width: 56rem; color: var(--muted); }
+.cart-empty { padding: clamp(1.5rem, 5vw, 3.5rem); background: var(--care); }
+.cart-empty h2 { margin-top: 0; font: 500 clamp(1.8rem, 4vw, 2.8rem)/1.1 "Bricolage Grotesque Variable", sans-serif; }
+.cart-empty p { color: var(--muted); }
+.cart-list { display: grid; gap: 1rem; }
+.cart-item { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; gap: 1.15rem; align-items: center; padding-block: 1rem; border-bottom: 1px solid var(--line); }
+.cart-item__image { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--product-mat); }
+.cart-item__category { margin: 0 0 .3rem; color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.cart-item h2 { margin: 0 0 .4rem; font: 600 1.4rem/1.1 "Bricolage Grotesque Variable", sans-serif; }
+.cart-item__details { color: var(--muted); font-size: .86rem; }
+.cart-item__details p { margin: .2rem 0; }
+.cart-item__price { margin-top: .5rem !important; color: var(--ink); font-weight: 750; }
+.cart-item__controls { display: grid; justify-items: end; gap: .6rem; }
+.cart-quantity { display: flex; align-items: center; gap: .7rem; padding: .25rem; border: 1px solid var(--line); border-radius: 99rem; }
+.cart-quantity button { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 0; border-radius: 50%; background: var(--care); color: var(--ink); font-size: 1.1rem; font-weight: 800; }
+.cart-quantity button:disabled { cursor: not-allowed; opacity: .5; }
+.cart-quantity output { min-width: 1.2rem; text-align: center; font-weight: 750; }
+.cart-remove,.cart-clear { border: 0; background: transparent; color: var(--accent); min-height: 2.5rem; padding: .35rem .25rem; font: inherit; font-size: .84rem; font-weight: 750; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.cart-summary { display: grid; justify-items: end; gap: .75rem; margin-top: 1.5rem; }
+.cart-summary__subtotal { display: flex; justify-content: space-between; gap: 2rem; width: min(100%, 25rem); margin: 0; font-size: 1.1rem; }
+.cart-summary__note { max-width: 38rem; margin: 0; color: var(--muted); text-align: right; font-size: .86rem; }
+.cart-summary__actions { display: flex; justify-content: flex-end; align-items: center; gap: 1rem 1.4rem; flex-wrap: wrap; }
+.cart-summary__fineprint { max-width: 42rem; margin: 0; color: var(--muted); text-align: right; font-size: .8rem; }
+.cart-status { min-height: 1.5rem; color: var(--muted); font-size: .88rem; }
+.cart-pending { color: var(--muted); font-size: .88rem; }
+
+@media (max-width: 900px) {
+  .catalog-category__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .product-detail { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+@media (max-width: 650px) {
+  .catalog-page,.cart-page { padding-block: 2rem 3.5rem; }
+  .catalog-category__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .8rem; }
+  .product-card__media { aspect-ratio: .76; }
+  .product-card h3 { font-size: 1.15rem; }
+  .product-card__footer { display: grid; gap: .3rem; }
+  .product-detail { grid-template-columns: 1fr; gap: 1.5rem; }
+  .product-detail__image img { max-height: 29rem; aspect-ratio: 1.05; }
+  .cart-item { grid-template-columns: 5rem minmax(0, 1fr); gap: .75rem; align-items: start; }
+  .cart-item__controls { grid-column: 2; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  .cart-summary { justify-items: stretch; }
+  .cart-summary__note,.cart-summary__fineprint { text-align: left; }
+  .cart-summary__actions { justify-content: flex-start; }
+}
+@media (max-width: 390px) {
+  .catalog-category__grid { grid-template-columns: 1fr; }
+  .product-card__media { aspect-ratio: 1; }
+  .cart-summary__actions .catalog-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card__media img { transition: none; }
+}
+
+.cart-page [hidden] { display: none !important; }

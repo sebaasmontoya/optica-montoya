@@ -1,0 +1,9 @@
+---
+---
+<meta name="robots" content="noindex" />
+<script is:inline>
+  const category = { '#sol': 'gafas-de-sol', '#contacto': 'lentes-de-contacto', '#kids': 'gafas-kids' }[location.hash] || 'gafas-oftalmicas';
+  location.replace('/catalogo/' + category + location.search);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=/catalogo/gafas-oftalmicas" /></noscript>
+<a href="/catalogo/gafas-oftalmicas">Ir a Gafas oftálmicas</a>

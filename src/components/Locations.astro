@@ -1,0 +1,47 @@
+---
+import { business } from '../data/contact';
+
+interface Props {
+  showWhatsApp?: boolean;
+}
+const { showWhatsApp = false } = Astro.props;
+const greeting = encodeURIComponent('Hola, Óptica Montoya. Quisiera consultar sobre la sede de Pereira.');
+const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=${greeting}`;
+const locations = [
+  { name: 'Pereira', ...business, demo: false },
+  { name: 'Cartago', city: 'Cartago, Valle del Cauca', address: 'Avenida de la Óptica #00-00', hours: ['Lunes a viernes · 9:00 a. m. a 6:00 p. m.', 'Sábado · 9:00 a. m. a 1:00 p. m.'], directions: undefined, demo: true },
+];
+---
+<div class="locations">
+  {locations.map((location) => (
+    <article class="location">
+      <div>
+        {location.demo && <p class="overline">Sede ficticia · demostración</p>}
+        <h2>{location.name}</h2>
+        <p>{location.address}<br />{location.city}</p>
+        <div class="location-actions">
+          {location.directions && <a class="primary" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
+          {showWhatsApp && !location.demo && (whatsapp
+            ? <a class="secondary" href={whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>
+            : <span class="location-note">WhatsApp por confirmar</span>)}
+        </div>
+        {location.demo && <p class="location-note">WhatsApp ficticio · +57 000 000 0000</p>}
+      </div>
+      <div class="location-hours">
+        <h3>Horarios de atención</h3>
+        {location.hours.map((hour) => <p>{hour}</p>)}
+      </div>
+    </article>
+  ))}
+</div>
+<style>
+  .locations { display: grid; gap: 1rem; }
+  .location { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 1.5rem; padding: clamp(1.4rem, 4vw, 3.75rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); }
+  .location-hours { padding: 1.2rem; border-left: 1px solid var(--line); }
+  .location-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+  .location-note { color: var(--muted); font-size: .9rem; }
+  @media (max-width: 760px) {
+    .location { grid-template-columns: 1fr; }
+    .location-hours { padding: 1rem 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>

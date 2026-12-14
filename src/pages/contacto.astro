@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+import Locations from '../components/Locations.astro';
+---
+<Layout title="Contacto | Óptica Montoya" description="Consulta las direcciones, los horarios y el contacto de Óptica Montoya.">
+  <section class="wrap page-heading" aria-labelledby="contact-title">
+    <p class="overline">Contacto</p>
+    <h1 id="contact-title">Nuestras sedes</h1>
+    <p>Consulta la ubicación y los horarios para planear tu visita.</p>
+  </section>
+  <div class="wrap">
+    <Locations showWhatsApp />
+  </div>
+</Layout>

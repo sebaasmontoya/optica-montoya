@@ -1,0 +1,103 @@
+---
+import type { Product } from '../../data/products';
+import { getProductCategory } from '../../data/products';
+import { catalogPrice, currency } from './catalog-query';
+import './catalog.css';
+
+interface Props {
+  product: Product;
+  featured?: boolean;
+  showCategory?: boolean;
+  /** URL to return to after opening product details. */
+  catalogUrl?: string;
+}
+
+const { product, featured = false, showCategory = true, catalogUrl } = Astro.props;
+const category = getProductCategory(product.categoryId);
+const returnTo = catalogUrl ?? category.href;
+const detailHref = '/catalogo/' + encodeURIComponent(product.slug) + '?returnTo=' + encodeURIComponent(returnTo);
+const primaryImage = product.images?.[0] ?? { src: product.image, alt: product.imageAlt };
+const secondaryImage = product.images?.find(({src}) => src !== primaryImage.src);
+const displayPrice = catalogPrice(product);
+const demoPrice = displayPrice !== undefined && displayPrice === product.demoPrice && product.price === undefined
+  && !product.variants?.some((variant) => variant.available !== false && typeof variant.price === 'number');
+const pricePrefix = !demoPrice && product.price === undefined && displayPrice !== undefined ? 'Desde ' : '';
+const variants = product.variants?.filter(variant => variant.available !== false) ?? [];
+const colors = [...new Set(variants.flatMap(variant => variant.attributes?.color ?? []))];
+const isFramePrice = product.priceScope === 'frame' || product.categoryId === 'gafas-con-formula' || product.categoryId === 'gafas-kids';
+const reference = product.reference ?? product.sku;
+const hasSelection = Boolean(product.requestOptions?.length || product.variants?.length);
+const canQuickAdd = featured && !hasSelection && product.available !== false;
+---
+
+<article class:list={['product-card', featured && 'product-card--featured']} data-featured-card={canQuickAdd ? '' : undefined}>
+  <a class:list={['product-card__media', product.categoryId === 'lentes-de-contacto' && 'product-card__media--contain', secondaryImage && 'product-card__media--alternate']} href={detailHref} aria-label={'Ver detalles de ' + product.name}>
+    <img src={primaryImage.src} alt={primaryImage.alt} loading="lazy" decoding="async" />
+    {secondaryImage && <img class="product-card__alternate" src={secondaryImage.src} alt="" loading="lazy" decoding="async" />}
+    {product.provisional && <span class="product-card__image-label">Imagen de referencia</span>}
+    {product.promoted && <span class="product-card__promotion">{demoPrice ? 'Promoción de muestra' : 'En promoción'}</span>}
+  </a>
+  <div class="product-card__body">
+    {reference && <p class="product-card__reference">Referencia {reference}</p>}
+    {showCategory && <p class="product-card__category">{category.title}</p>}
+    <div class="product-card__heading">
+      <h3>{product.name}</h3>
+      {product.brand && <span class="product-card__brand">{product.brand}</span>}
+    </div>
+    {colors.length > 0 && <p class="product-card__colors">Colores: {colors.join(", ")}</p>}
+    {product.available === false && <p class="product-card__availability">No disponible</p>}
+    {product.available === true && <p class="product-card__availability">Disponible</p>}
+    <div class:list={['product-card__footer', typeof displayPrice === 'number' && 'has-price']}>
+      <div class="product-card__price-block">
+        {typeof displayPrice === 'number'
+          ? <strong class="product-card__price">{pricePrefix}{currency.format(displayPrice)}</strong>
+          : <strong class="product-card__price">Precio por confirmar</strong>}
+        {demoPrice && <small>Precio de muestra</small>}
+        {isFramePrice && typeof displayPrice === 'number' && <small>Solo montura</small>}
+        {product.priceUnit && typeof displayPrice === 'number' && <small>{product.priceUnit}</small>}
+      </div>
+      {canQuickAdd
+        ? <button class="product-card__quick-add" type="button" data-quick-add={product.id} aria-label={'Añadir al carrito: ' + product.name}>Añadir al carrito</button>
+        : <a class="product-card__link" href={detailHref}>{hasSelection ? 'Ver opciones' : 'Ver detalles'} <span aria-hidden="true">↗</span></a>}
+    </div>
+    {canQuickAdd && <p class="product-card__status" role="status" aria-live="polite"></p>}
+  </div>
+</article>
+
+<style>
+  .product-card__media--alternate .product-card__alternate { position: absolute; inset: 0; background: var(--product-mat); opacity: 0; transition: opacity .24s ease; }
+  .product-card__media--alternate:focus-visible .product-card__alternate { opacity: 1; }
+  @media (hover: hover) { .product-card__media--alternate:hover .product-card__alternate { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .product-card__media--alternate .product-card__alternate { transition: none; } }
+  .product-card__colors { margin: .35rem 0; color: var(--muted); font-size: .82rem; }
+  .product-card__media--contain img { object-fit: contain; padding: 1rem; }
+  .product-card__promotion { position: absolute; inset: .7rem auto auto .7rem; padding: .35rem .6rem; background: var(--accent); color: var(--on-accent); font-size: .72rem; font-weight: 750; }
+  .product-card__reference { margin: 0 0 .35rem; color: var(--muted); font-size: .75rem; }
+  .product-card__availability { margin: .3rem 0; color: var(--muted); font-size: .82rem; }
+  .product-card__price-block { display: grid; gap: .15rem; }
+  .product-card__price-block small { color: var(--muted); font-size: .73rem; }
+  .product-card--featured .product-card__image-label { font-size: .66rem; }
+  .product-card__quick-add { min-height: 2.75rem; padding: .6rem .85rem; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: inherit; font-size: .85rem; font-weight: 750; cursor: pointer; }
+  .product-card__quick-add:hover { filter: brightness(.94); }
+  .product-card__status { min-height: 1.3em; margin: .35rem 0 0; color: var(--muted); font-size: .78rem; }
+  @media (max-width: 460px) { .product-card__quick-add { width: 100%; } }
+</style>
+
+<script>
+  import { addToCart } from './cart-store';
+  import { products } from '../../data/products';
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>('[data-quick-add]');
+    if (!button) return;
+    const product = products.find((item) => item.id === button.dataset.quickAdd);
+    const card = button.closest<HTMLElement>('[data-featured-card]');
+    const status = card?.querySelector<HTMLElement>('.product-card__status');
+    if (!product || !status) return;
+    const saved = addToCart(product);
+    status.textContent = saved
+      ? product.name + ' se añadió al carrito.'
+      : 'No pudimos guardar el carrito en este navegador.';
+  });
+</script>

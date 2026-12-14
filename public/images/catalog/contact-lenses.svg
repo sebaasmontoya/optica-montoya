@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" role="img" aria-labelledby="title desc">
+  <title id="title">Ilustración de lentes de contacto</title>
+  <desc id="desc">Formas circulares translúcidas sobre un fondo azul claro.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#dbe5f0"/>
+      <stop offset="1" stop-color="#7d8597"/>
+    </linearGradient>
+    <radialGradient id="lens" cx=".3" cy=".25" r=".8">
+      <stop stop-color="#fff" stop-opacity=".94"/>
+      <stop offset=".46" stop-color="#f5f7fb" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#0466c8" stop-opacity=".5"/>
+    </radialGradient>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.6">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="18"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="900" rx="24" fill="url(#bg)"/>
+  <circle cx="654" cy="146" r="167" fill="#90bce7" opacity=".8"/>
+  <circle cx="114" cy="713" r="210" fill="#979dac" opacity=".92"/>
+  <ellipse cx="411" cy="503" rx="216" ry="216" fill="#023e7d" opacity=".22"/>
+  <circle cx="384" cy="457" r="190" fill="url(#lens)" stroke="#fff" stroke-opacity=".8" stroke-width="5" filter="url(#shadow)"/>
+  <circle cx="384" cy="457" r="162" fill="none" stroke="#fff" stroke-opacity=".52" stroke-width="2"/>
+  <path d="M253 369c35-72 103-112 177-112" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".9" stroke-width="11"/>
+  <path d="M505 549c-28 45-69 77-119 88" fill="none" stroke="#0353a4" stroke-linecap="round" stroke-opacity=".34" stroke-width="6"/>
+  <circle cx="598" cy="696" r="10" fill="#90bce7"/>
+  <circle cx="642" cy="696" r="5" fill="#002855"/>
+</svg>

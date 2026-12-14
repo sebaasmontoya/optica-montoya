@@ -1,0 +1,446 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { business } from '../../data/contact';
+import ProductCard from '../../components/catalog/ProductCard.astro';
+import '../../components/catalog/catalog.css';
+import { currency } from '../../components/catalog/catalog-query';
+import {
+  getProductCategory,
+  getProductImages,
+  getRelatedProducts,
+  products,
+  type Product,
+} from '../../data/products';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+const { product } = Astro.props as { product: Product };
+const category = getProductCategory(product.categoryId);
+const images = getProductImages(product);
+const variants = product.variants ?? [];
+const initialVariant = variants.find((variant) => variant.available !== false) ?? variants[0];
+const initialPrice = variants.length > 0
+  ? (typeof initialVariant?.price === 'number' ? initialVariant.price : product.price)
+  : product.price;
+const initialPriceText = typeof initialPrice === 'number'
+  ? currency.format(initialPrice)
+  : typeof product.demoPrice === 'number'
+    ? 'Precio de muestra: ' + currency.format(product.demoPrice)
+    : 'Precio por confirmar';
+const initialAttributes = { ...(product.attributes ?? {}), ...(initialVariant?.attributes ?? {}) };
+const initialReference = initialVariant?.reference ?? product.reference;
+const initialSku = initialVariant?.sku ?? product.sku;
+const initialAvailability = product.available === false ? false : initialVariant?.available ?? product.available;
+const initialAvailabilityText = initialAvailability === true
+  ? 'Disponible'
+  : initialAvailability === false
+    ? 'No disponible'
+    : 'Disponibilidad por confirmar';
+const relatedProducts = getRelatedProducts(product, 4);
+const attributeLabels: Record<string, string> = {
+  color: 'Color',
+  forma: 'Forma',
+  material: 'Material',
+  tamano: 'Tamaño',
+  genero: 'Género',
+  familia: 'Familia',
+  'tipo-de-correccion': 'Tipo de corrección',
+  reemplazo: 'Frecuencia de reemplazo',
+  unidades: 'Lentes por caja',
+  'color-lente': 'Color del lente',
+  polarizacion: 'Polarización',
+};
+const initiallyUnavailable = product.available === false || (variants.length > 0 && variants.every((variant) => variant.available === false));
+---
+
+<Layout
+  title={product.name + ' | Catálogo Óptica Montoya'}
+  description={product.summary + ' Consulta disponibilidad con Óptica Montoya.'}
+>
+  <div class="wrap product-detail">
+    <section class="product-detail__gallery" data-gallery aria-label={'Imágenes de ' + product.name}>
+      <div class="product-detail__image">
+        <img data-main-image src={images[0]?.src ?? product.image} alt={images[0]?.alt ?? product.imageAlt} fetchpriority="high" />
+        {product.provisional && <span>Imagen de referencia</span>}
+        <button
+          class="product-detail__expand"
+          type="button"
+          data-gallery-expand
+          aria-label={'Ampliar imagen de ' + product.name}
+        >Ampliar imagen</button>
+      </div>
+      <div class="product-detail__thumbnails" data-gallery-thumbnails aria-label="Elegir imagen" hidden></div>
+    </section>
+
+    <section class="product-detail__content" aria-labelledby="product-title" data-business-whatsapp={business.whatsapp ?? ''} data-category-href={category.href}>
+      <nav class="product-detail__crumb" aria-label="Ruta de navegación">
+        <a href={category.href} data-return-link>Volver al catálogo</a><span aria-hidden="true">/</span>
+        <a href={category.href}>{category.title}</a>
+      </nav>
+      <p class="catalog-kicker">{category.title}</p>
+      <h1 id="product-title">{product.name}</h1>
+      {product.brand && <p class="product-detail__brand">{product.brand}</p>}
+      {product.model && <p class="product-detail__model">Modelo: {product.model}</p>}
+      <div class="product-detail__identifiers" data-identifiers>
+        <p data-product-reference hidden={!initialReference}>{initialReference ? 'Referencia: ' + initialReference : ''}</p>
+        <p data-product-sku hidden={!initialSku}>{initialSku ? 'SKU: ' + initialSku : ''}</p>
+      </div>
+      <p class="product-detail__availability" data-product-availability aria-live="polite">{initialAvailabilityText}</p>
+      <p class="product-detail__summary">{product.description ?? product.summary}</p>
+      <p class="product-detail__price" data-product-price aria-live="polite">
+        {initialPriceText}
+      </p>
+      {product.priceScope === 'frame' && <p class="product-detail__price-scope">Precio de montura; lentes por confirmar.</p>}
+      {product.priceUnit && <p class="product-detail__price-scope">{product.priceUnit}</p>}
+
+      <dl class="product-detail__spec-list" data-product-attributes>
+        {Object.entries(initialAttributes).map(([key, value]) => (
+          <div>
+            <dt>{attributeLabels[key] ?? key.replace(/-/g, ' ')}</dt>
+            <dd>{Array.isArray(value) ? value.join(', ') : value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {product.specificationSources?.length ? (
+        <p class="product-detail__sources">
+          Fuente de especificaciones:{' '}
+          {product.specificationSources.map((source, index) => (
+            <>
+              {index > 0 && <span aria-hidden="true"> · </span>}
+              <a href={source} target="_blank" rel="noopener noreferrer">fabricante</a>
+            </>
+          ))}
+        </p>
+      ) : null}
+
+      <form class="product-detail__form" data-add-to-cart data-product={JSON.stringify(product)}>
+        {variants.length > 0 && (
+          <label class="product-detail__field" for="product-variant">
+            Variante
+            <select id="product-variant" name="variantId" data-variant-select>
+              {variants.map((variant) => (
+                <option
+                  value={variant.id}
+                  selected={variant.id === initialVariant?.id}
+                  disabled={variant.available === false}
+                >
+                  {variant.name}{variant.available === false ? ' · Agotada' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {product.requestOptions?.map((option, index) => (
+          <label class="product-detail__field" for={'product-option-' + product.slug + '-' + index}>
+            {option.label}
+            <select id={'product-option-' + product.slug + '-' + index} name={option.key}>
+              {option.values.map((value, valueIndex) => (
+                <option value={value} selected={valueIndex === 0}>{value}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+
+        {product.requestOptions?.length ? (
+          <p class="product-detail__request-note">Estas preferencias orientan tu consulta. No representan colores o variantes confirmados en inventario.</p>
+        ) : null}
+
+        <label class="product-detail__field" for="product-quantity">
+          Cantidad
+          <input id="product-quantity" name="quantity" data-quantity type="number" min="1" max="99" value="1" inputmode="numeric" />
+        </label>
+
+        <button class="catalog-button" type="submit" data-add-button disabled={initiallyUnavailable}>
+          {initiallyUnavailable ? 'No disponible' : 'Agregar al carrito'}
+        </button>
+        <p class="product-detail__status" data-add-status role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="product-detail__whatsapp">
+        <button class="product-detail__whatsapp-button" type="button" data-whatsapp-product disabled={!business.whatsapp}>
+          Consultar por WhatsApp
+        </button>
+        {!business.whatsapp && <p>El número de WhatsApp está pendiente de confirmación.</p>}
+        <p data-whatsapp-status role="status" aria-live="polite"></p>
+      </div>
+
+      {product.provisional && (
+        <p class="product-detail__note">
+          {typeof product.demoPrice === 'number'
+            ? 'Producto de demostración. Las características, la disponibilidad y el precio son ficticios. La fotografía es de referencia.'
+            : 'Referencia e imagen provisionales. La disponibilidad, las características y el precio se confirman con Óptica Montoya.'}
+        </p>
+      )}
+    </section>
+
+    {relatedProducts.length > 0 && (
+      <section class="product-detail__related" aria-labelledby="related-title">
+        <p class="catalog-kicker">También puedes explorar</p>
+        <h2 id="related-title">Más referencias</h2>
+        <div class="product-detail__related-grid">
+          {relatedProducts.map((relatedProduct) => (
+            <ProductCard product={relatedProduct} catalogUrl={category.href} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+
+  <dialog class="product-detail__dialog" data-gallery-dialog aria-labelledby="gallery-dialog-title">
+    <div class="product-detail__dialog-head">
+      <h2 id="gallery-dialog-title">{product.name}</h2>
+      <button type="button" data-gallery-close aria-label="Cerrar imagen ampliada">Cerrar</button>
+    </div>
+    <img data-dialog-image src={images[0]?.src ?? product.image} alt={images[0]?.alt ?? product.imageAlt} />
+  </dialog>
+</Layout>
+
+<script>
+  import { addToCart, createCartEntry, whatsappDraftUrl } from '../../components/catalog/cart-store';
+  import type { Product, ProductImage } from '../../data/products';
+
+  const form = document.querySelector<HTMLFormElement>('[data-add-to-cart]');
+  const mainImage = document.querySelector<HTMLImageElement>('[data-main-image]');
+  const thumbnails = document.querySelector<HTMLElement>('[data-gallery-thumbnails]');
+  const galleryDialog = document.querySelector<HTMLDialogElement>('[data-gallery-dialog]');
+  const dialogImage = document.querySelector<HTMLImageElement>('[data-dialog-image]');
+  const expandButton = document.querySelector<HTMLButtonElement>('[data-gallery-expand]');
+  const closeButton = document.querySelector<HTMLButtonElement>('[data-gallery-close]');
+  const whatsappButton = document.querySelector<HTMLButtonElement>('[data-whatsapp-product]');
+  const whatsappStatus = document.querySelector<HTMLElement>('[data-whatsapp-status]');
+  const content = document.querySelector<HTMLElement>('.product-detail__content');
+  const product = form?.dataset.product ? JSON.parse(form.dataset.product) as Product : undefined;
+  const fallbackCategory = content?.dataset.categoryHref ?? '/catalogo/gafas-oftalmicas';
+  const allowedCatalogPaths = new Set([
+    '/catalogo/gafas-oftalmicas',
+    '/catalogo/gafas-de-sol',
+    '/catalogo/lentes-de-contacto',
+    '/catalogo/gafas-kids',
+  ]);
+  const requestedReturn = new URL(window.location.href).searchParams.get('returnTo');
+  let returnTo = fallbackCategory;
+  try {
+    const candidate = new URL(requestedReturn ?? fallbackCategory, window.location.origin);
+    if (candidate.origin === window.location.origin && allowedCatalogPaths.has(candidate.pathname)) {
+      returnTo = candidate.pathname + candidate.search + candidate.hash;
+    }
+  } catch {
+    returnTo = fallbackCategory;
+  }
+  const returnLink = document.querySelector<HTMLAnchorElement>('[data-return-link]');
+  if (returnLink) returnLink.href = returnTo;
+  document.querySelectorAll<HTMLAnchorElement>('.product-detail__related-grid .product-card a').forEach((anchor) => {
+    const target = new URL(anchor.href);
+    if (target.origin === window.location.origin && target.pathname.startsWith('/catalogo/')) {
+      target.searchParams.set('returnTo', returnTo);
+      anchor.href = target.pathname + target.search + target.hash;
+    }
+  });
+
+  if (form && product && mainImage && thumbnails) {
+    const variantSelect = form.querySelector<HTMLSelectElement>('[data-variant-select]');
+    const addButton = form.querySelector<HTMLButtonElement>('[data-add-button]');
+    const price = content?.querySelector<HTMLElement>('[data-product-price]');
+    const availability = content?.querySelector<HTMLElement>('[data-product-availability]');
+    const reference = content?.querySelector<HTMLElement>('[data-product-reference]');
+    const sku = content?.querySelector<HTMLElement>('[data-product-sku]');
+    const attributeList = content?.querySelector<HTMLElement>('[data-product-attributes]');
+    const attributeLabels: Record<string, string> = {
+      color: 'Color', forma: 'Forma', material: 'Material', tamano: 'Tamaño',
+      genero: 'Género', familia: 'Familia', 'tipo-de-correccion': 'Tipo de corrección',
+      reemplazo: 'Frecuencia de reemplazo', unidades: 'Lentes por caja',
+      'color-lente': 'Color del lente', polarizacion: 'Polarización',
+    };
+    const currency = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    const defaultImages: ProductImage[] = product.images?.length
+      ? product.images
+      : [{ src: product.image, alt: product.imageAlt }];
+
+    const renderGallery = (nextImages: ProductImage[]) => {
+      const activeImages = nextImages.length ? nextImages : defaultImages;
+      const selected = activeImages[0];
+      mainImage.src = selected.src;
+      mainImage.alt = selected.alt;
+      if (dialogImage) {
+        dialogImage.src = selected.src;
+        dialogImage.alt = selected.alt;
+      }
+      thumbnails.replaceChildren();
+      thumbnails.hidden = activeImages.length < 2;
+      if (thumbnails.hidden) return;
+      activeImages.forEach((image, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'product-detail__thumbnail';
+        button.setAttribute('aria-label', 'Ver imagen ' + (index + 1) + ' de ' + product.name);
+        button.setAttribute('aria-pressed', String(index === 0));
+        const thumbnail = document.createElement('img');
+        thumbnail.src = image.src;
+        thumbnail.alt = '';
+        thumbnail.loading = 'lazy';
+        button.append(thumbnail);
+        button.addEventListener('click', () => {
+          mainImage.src = image.src;
+          mainImage.alt = image.alt;
+          if (dialogImage) {
+            dialogImage.src = image.src;
+            dialogImage.alt = image.alt;
+          }
+          thumbnails.querySelectorAll('button').forEach((entry, entryIndex) =>
+            entry.setAttribute('aria-pressed', String(entryIndex === index)),
+          );
+        });
+        thumbnails.append(button);
+      });
+    };
+
+    const updateForVariant = () => {
+      const selectedId = variantSelect?.value;
+      const variant = product.variants?.find((item) => item.id === selectedId);
+      renderGallery(variant?.images?.length ? variant.images : defaultImages);
+      if (addButton) addButton.disabled = product.available === false || Boolean(variantSelect && (!variant || variant.available === false));
+      const selectedAvailability = product.available === false ? false : variant?.available ?? product.available;
+      if (availability) {
+        availability.textContent = selectedAvailability === true
+          ? 'Disponible'
+          : selectedAvailability === false
+            ? 'No disponible'
+            : 'Disponibilidad por confirmar';
+      }
+      const selectedReference = variant?.reference ?? product.reference;
+      if (reference) {
+        reference.textContent = selectedReference ? 'Referencia: ' + selectedReference : '';
+        reference.hidden = !selectedReference;
+      }
+      const selectedSku = variant?.sku ?? product.sku;
+      if (sku) {
+        sku.textContent = selectedSku ? 'SKU: ' + selectedSku : '';
+        sku.hidden = !selectedSku;
+      }
+      if (attributeList) {
+        const attributes = { ...(product.attributes ?? {}), ...(variant?.attributes ?? {}) };
+        attributeList.replaceChildren(...Object.entries(attributes).map(([key, value]) => {
+          const row = document.createElement('div');
+          const term = document.createElement('dt');
+          term.textContent = attributeLabels[key] ?? key.replace(/-/g, ' ');
+          const description = document.createElement('dd');
+          description.textContent = Array.isArray(value) ? value.join(', ') : value;
+          row.append(term, description);
+          return row;
+        }));
+      }
+      if (price) {
+        const exactPrice = variantSelect
+          ? (typeof variant?.price === 'number' ? variant.price : product.price)
+          : product.price;
+        price.textContent = typeof exactPrice === 'number'
+          ? currency.format(exactPrice)
+          : typeof product.demoPrice === 'number'
+            ? 'Precio de muestra: ' + currency.format(product.demoPrice)
+            : 'Precio por confirmar';
+      }
+    };
+
+    variantSelect?.addEventListener('change', updateForVariant);
+    updateForVariant();
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-add-status]');
+      const data = new FormData(form);
+      const selections: Record<string, string> = {};
+      for (const option of product.requestOptions ?? []) {
+        const value = data.get(option.key);
+        if (typeof value === 'string') selections[option.key] = value;
+      }
+      const quantity = Number(data.get('quantity') ?? 1);
+      const value = data.get('variantId');
+      const variantId = typeof value === 'string' && value ? value : undefined;
+      const saved = addToCart(product, variantId, selections, quantity);
+      if (status) {
+        status.textContent = saved
+          ? product.name + ' se añadió al carrito. Revisa el precio y la disponibilidad con la óptica.'
+          : product.available === false || product.variants?.find((item) => item.id === variantId)?.available === false
+            ? 'Esta opción no está disponible para añadir al carrito.'
+            : 'No pudimos guardar el carrito en este navegador.';
+      }
+    });
+
+    whatsappButton?.addEventListener('click', () => {
+      if (!whatsappStatus) return;
+      const phone = content?.dataset.businessWhatsapp;
+      const data = new FormData(form);
+      const selections: Record<string, string> = {};
+      for (const option of product.requestOptions ?? []) {
+        const value = data.get(option.key);
+        if (typeof value === 'string') selections[option.key] = value;
+      }
+      const rawVariant = data.get('variantId');
+      const variantId = typeof rawVariant === 'string' && rawVariant ? rawVariant : undefined;
+      const item = createCartEntry(product, variantId, selections, Number(data.get('quantity') ?? 1));
+      const url = whatsappDraftUrl(phone, [item]);
+      if (!url) {
+        whatsappStatus.textContent = 'No se pudo preparar el borrador. Confirma el número de WhatsApp con la óptica.';
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+      whatsappStatus.textContent = 'Se abrió un borrador para revisar y enviar.';
+    });
+  }
+
+  expandButton?.addEventListener('click', () => {
+    if (galleryDialog?.showModal) galleryDialog.showModal();
+  });
+  closeButton?.addEventListener('click', () => galleryDialog?.close());
+  galleryDialog?.addEventListener('click', (event) => {
+    if (event.target === galleryDialog) galleryDialog.close();
+  });
+  galleryDialog?.addEventListener('close', () => expandButton?.focus({ preventScroll: true }));
+</script>
+
+<style>
+  .product-detail__gallery { min-width: 0; }
+  .product-detail__expand { position: absolute; left: .8rem; right: auto; bottom: .8rem; min-height: 2.75rem; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 99rem; background: var(--surface); color: var(--ink); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+  .product-detail__expand:hover,.product-detail__thumbnails :global(.product-detail__thumbnail:hover) { border-color: var(--accent); }
+  .product-detail__thumbnails { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
+  .product-detail__thumbnails :global(.product-detail__thumbnail) { width: 4.2rem; aspect-ratio: 1; padding: .15rem; border: 1px solid var(--line); background: var(--product-mat); cursor: pointer; }
+  .product-detail__thumbnails :global(.product-detail__thumbnail[aria-pressed="true"]) { border-color: var(--accent); }
+  .product-detail__thumbnails :global(.product-detail__thumbnail img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .product-detail__model,.product-detail__price-scope,.product-detail__request-note,.product-detail__sources { color: var(--muted); font-size: .85rem; }
+  .product-detail__spec-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem 1rem; margin: 1.25rem 0; }
+  .product-detail__spec-list :global(div) { padding-top: .55rem; border-top: 1px solid var(--line); }
+  .product-detail__spec-list :global(dt) { color: var(--muted); font-size: .76rem; }
+  .product-detail__spec-list :global(dd) { margin: .15rem 0 0; font-size: .88rem; font-weight: 700; }
+  .product-detail__sources a { color: var(--accent); }
+  .product-detail__form input { min-height: 3rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: var(--ink); font: inherit; }
+  .product-detail__form button:disabled,.product-detail__whatsapp-button:disabled { cursor: not-allowed; opacity: .55; }
+  .product-detail__status,.product-detail__whatsapp [role="status"] { min-height: 1.25em; color: var(--muted); font-size: .84rem; }
+  .product-detail__whatsapp { display: grid; justify-items: start; gap: .4rem; margin-top: .9rem; }
+  .product-detail__whatsapp p { margin: 0; }
+  .product-detail__whatsapp-button { min-height: 2.8rem; padding: .6rem 1rem; border: 1px solid var(--accent); border-radius: 99rem; background: transparent; color: var(--accent); font: inherit; font-weight: 750; cursor: pointer; }
+  .product-detail__note { padding: 1rem; background: var(--care); color: var(--muted); font-size: .84rem; }
+  .product-detail__related { grid-column: 1 / -1; padding-top: clamp(1.5rem, 4vw, 3rem); }
+  .product-detail__related h2 { margin: 0 0 1.5rem; font: 500 clamp(2rem,4vw,3rem)/1 "Bricolage Grotesque Variable",sans-serif; }
+  .product-detail__related-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem,2.5vw,2rem); }
+  .product-detail__dialog { width: min(94vw,80rem); max-width: 94vw; max-height: 92vh; padding: 1rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  :global(html:has(.product-detail__dialog[open])) { overflow: hidden; }
+  .product-detail__dialog::backdrop { background: rgb(16 20 24 / .8); }
+  .product-detail__dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .product-detail__dialog-head h2 { margin: 0; font-size: 1rem; }
+  .product-detail__dialog-head button { min-height: 2.5rem; padding: .4rem .8rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+  .product-detail__dialog img { display: block; width: 100%; height: min(80vh,65rem); object-fit: contain; }
+  @media (max-width: 900px) { .product-detail__related-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 640px) {
+    .product-detail__spec-list { grid-template-columns: 1fr; }
+    .product-detail__related-grid { grid-template-columns: 1fr 1fr; }
+    .product-detail__dialog { padding: .65rem; }
+    .product-detail__dialog img { height: min(72vh,45rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .product-detail__dialog *, .product-detail__thumbnails * { scroll-behavior: auto; transition-duration: .01ms !important; }
+  }
+</style>

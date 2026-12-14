@@ -1,0 +1,141 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+import BrandCarousel from '../components/BrandCarousel.astro';
+import Locations from '../components/Locations.astro';
+import FeaturedProducts from '../components/FeaturedProducts.astro';
+import { productCategories } from '../data/products';
+import '../styles/home.css';
+
+const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo cada día.';
+const categoryImages: Record<string, string> = {
+  'gafas-con-formula': '/images/catalog/imagenes_optica_codex/monturas/01-neil-large-dorado.png',
+  'gafas-de-sol': '/images/catalog/imagenes_optica_codex/monturas/04-alfred-gafas-sol.png',
+  'lentes-de-contacto': '/images/catalog/imagenes_optica_codex/biofinity/biofinity-energys.png',
+  'gafas-kids': '/images/catalog/glasses-white.jpg',
+};
+const categories = productCategories.map((category) => ({
+  ...category,
+  image: categoryImages[category.id] ?? '/images/catalog/glasses-white.jpg',
+}));
+const opticalCategory = productCategories.find((category) => category.id === 'gafas-con-formula')!;
+---
+<Layout title="Salud visual y gafas | Óptica Montoya" description="Consulta sobre atención visual y explora gafas oftálmicas, gafas de sol, lentes de contacto y gafas kids en Óptica Montoya.">
+  <section class="wrap opening" aria-labelledby="hero-title">
+    <div class="opening-copy">
+      <h1 id="hero-title">El cuidado de tus ojos empieza aquí.</h1>
+      <p>Orientación para cuidar tu visión y encontrar las gafas que necesitas en tu día a día.</p>
+      <div class="actions"><a class="primary" href="/contacto?consulta=examen">Solicitar un examen visual <span aria-hidden="true">↗</span></a><a class="secondary" href={opticalCategory.href}>Ver gafas oftálmicas</a></div>
+    </div>
+    <div class="optical-scene" aria-hidden="true">
+      <div class="scene-grid"></div><i class="beam"></i><i class="glass glass-rear"></i><i class="glass glass-mid"></i><i class="glass glass-front"></i>
+    </div>
+  </section>
+
+  <BrandCarousel />
+
+  <section class="product-section section-space" aria-labelledby="featured-title"><div class="wrap">
+    <div class="section-heading"><h2 id="featured-title">Productos más vendidos</h2></div>
+    <FeaturedProducts />
+    <div class="product-catalog-action" data-category-cta-container>
+      <a class="primary" href={opticalCategory.href} data-category-cta>
+        <span data-category-cta-label>Explorar Gafas oftálmicas</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div></section>
+
+  <section class="wrap section-space" id="servicios" aria-labelledby="care-title">
+    <div class="care-panel">
+      <div class="care-copy">
+        <h2 id="care-title">Consulta de salud visual</h2>
+        <p>Pregunta por la atención disponible y cómo programar una visita.</p>
+        <a class="primary care-cta" href="/contacto?consulta=examen">Agendar ahora</a>
+      </div>
+      <img class="care-photo" src="/images/services/eye-exam.webp" alt="Primer plano de un ojo iluminado durante un examen visual" width="1198" height="800" loading="lazy" decoding="async" />
+    </div>
+  </section>
+
+
+
+  <section class="philosophy section-space" data-reveal aria-labelledby="philosophy-title"><div class="wrap">
+    <p class="overline">Nuestro enfoque</p>
+    <h2 id="philosophy-title" aria-label={philosophy}>{philosophy.split(' ').map((word) => <><span class="reveal-word" aria-hidden="true">{Array.from(word, (letter) => <span class="reveal-letter" data-letter={letter}><span>{letter}</span></span>)}</span>{' '}</>)}</h2>
+  </div></section>
+
+  <section class="wrap section-space category-cards" aria-labelledby="categories-title">
+    <h2 class="category-heading" id="categories-title">Nuestro catálogo</h2>
+    <div class="category-row">
+{categories.map(({ title, image, href }) => (
+      <a class="category-card" href={href}>
+        <span class="category-card-face">
+          <img src={image} alt="" loading="lazy" decoding="async" />
+          <span class="category-card-title">{title}</span>
+        </span>
+      </a>
+    ))}
+    </div>
+  </section>
+
+  <section class="wrap section-space" id="sedes">
+    <div class="section-heading"><h2>Visítanos</h2><a class="inline-link" href="/contacto">Ver contacto ↗</a></div>
+    <Locations />
+  </section>
+
+  <section class="wrap final-action"><div><h2>Hablemos de tu visión.</h2><p>Consulta cómo solicitar una evaluación visual en la óptica.</p></div><a class="primary" href="/contacto?consulta=examen">Consultar disponibilidad ↗</a></section>
+</Layout>
+<script>
+  const reveal = document.querySelector<HTMLElement>('[data-reveal]');
+  const letters = reveal?.querySelectorAll<HTMLElement>('.reveal-letter') ?? [];
+  const lastLetter = Array.from(letters).at(-1);
+  const textMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let queued = false;
+  let lastRevealProgress = -1;
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+  function renderScroll() {
+    queued = false;
+    if (reveal && lastLetter && textMotion.matches) {
+      const start = reveal.getBoundingClientRect().top;
+      const finalLine = lastLetter.getBoundingClientRect();
+      const lineCenter = finalLine.top + finalLine.height / 2;
+      const distance = innerHeight * .86 - start;
+      const remaining = lineCenter - innerHeight / 2;
+      const progress = clamp(distance / (distance + remaining));
+      if (progress !== lastRevealProgress) {
+        lastRevealProgress = progress;
+        letters.forEach((letter, index) => {
+          const emphasis = clamp(progress * letters.length - index);
+          letter.style.setProperty('--letter-weight', String(440 + 385 * emphasis));
+          letter.style.setProperty('--letter-progress', (100 * emphasis) + '%');
+        });
+      }
+    } else if (lastRevealProgress !== -1) {
+      lastRevealProgress = -1;
+      for (const letter of letters) {
+        letter.style.removeProperty('--letter-weight');
+        letter.style.removeProperty('--letter-progress');
+      }
+    }
+  }
+
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(renderScroll);
+  }
+
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  textMotion.addEventListener('change', schedule);
+  schedule();
+
+  if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    for (const panel of document.querySelectorAll<HTMLElement>('.care-panel')) {
+      panel.addEventListener('pointermove', (event) => {
+        const bounds = panel.getBoundingClientRect();
+        panel.style.setProperty('--glow-x', `${event.clientX - bounds.left}px`);
+        panel.style.setProperty('--glow-y', `${event.clientY - bounds.top}px`);
+      }, { passive: true });
+    }
+  }
+</script>

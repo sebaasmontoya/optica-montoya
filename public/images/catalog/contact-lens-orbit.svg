@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" role="img" aria-labelledby="title desc">
+  <title id="title">Lentes de contacto en órbita, ilustración conceptual</title>
+  <desc id="desc">Un lente translúcido acompañado por líneas curvas sobre un fondo azul.</desc>
+  <defs>
+    <linearGradient id="ground" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#dbe5f0"/>
+      <stop offset="1" stop-color="#7d8597"/>
+    </linearGradient>
+    <radialGradient id="lens" cx=".3" cy=".25" r=".8">
+      <stop stop-color="#fff"/>
+      <stop offset=".48" stop-color="#f5f7fb" stop-opacity=".88"/>
+      <stop offset="1" stop-color="#023e7d" stop-opacity=".52"/>
+    </radialGradient>
+  </defs>
+  <rect width="700" height="700" rx="28" fill="url(#ground)"/>
+  <circle cx="540" cy="145" r="102" fill="#90bce7" opacity=".9"/>
+  <ellipse cx="350" cy="355" rx="280" ry="111" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" transform="rotate(-26 350 355)"/>
+  <ellipse cx="350" cy="355" rx="246" ry="87" fill="none" stroke="#002855" stroke-opacity=".22" stroke-width="2" transform="rotate(38 350 355)"/>
+  <circle cx="345" cy="356" r="166" fill="url(#lens)" stroke="#fff" stroke-opacity=".84" stroke-width="4"/>
+  <circle cx="345" cy="356" r="138" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+  <path d="M232 295c25-53 70-86 126-94" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="9"/>
+  <circle cx="595" cy="497" r="8" fill="#90bce7"/>
+</svg>

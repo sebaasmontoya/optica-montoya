@@ -1,0 +1,101 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import ProductCard from './ProductCard.astro';
+import { getProductCategory, products, type ProductCategoryId } from '../../data/products';
+import { catalogFields, currency, PAGE_SIZE, priceBounds, sorts, isColorField, swatch } from './catalog-query';
+import './category.css';
+
+const { categoryId } = Astro.props as { categoryId: ProductCategoryId };
+const category = getProductCategory(categoryId);
+const items = products.filter(product => product.categoryId === categoryId);
+const fields = catalogFields(categoryId, items);
+const bounds = priceBounds(items);
+const initialPages = Math.ceil(items.length / PAGE_SIZE);
+const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' productos';
+---
+<Layout title={category.title + ' | Óptica Montoya'} description={category.description}>
+  <div class="wrap category-page" data-category-page data-items={JSON.stringify(items)} data-title={category.title} data-fields={JSON.stringify(fields)} data-bounds={JSON.stringify(bounds)}>
+    <nav class="category-breadcrumb" aria-label="Ruta de navegación">
+      <a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">{category.title}</span>
+    </nav>
+    <header class="category-heading">
+      <h1>{category.title}</h1>
+      <p>{category.description}</p>
+    </header>
+    <div class="category-controls">
+      <button class="category-filter-trigger" type="button" data-open-filters hidden aria-haspopup="dialog" aria-controls="catalog-filter-dialog"><svg class="category-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg><span>Filtros</span><span data-filter-count></span></button>
+      <label>Ordenar por
+        <select data-sort>{sorts.map(([value,label]) => <option value={value}>{label}</option>)}</select>
+      </label>
+    </div>
+    <div class="category-layout">
+      <aside aria-label="Filtros" data-desktop-filters>
+        <div data-filter-panel>
+          <h2 class="category-filter-title"><svg class="category-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg><span>Filtros</span></h2>
+          <button class="category-plain" type="button" data-clear hidden>Limpiar filtros</button>
+          {fields.map(({ key, label, options }) => (
+            <details open={options.length > 0}>
+              <summary>{label}{options.length === 0 && <span class="category-filter-pending"> Por confirmar</span>}</summary>
+              {options.length === 0 && <p class="category-note">Aún no hay datos para filtrar por este criterio.</p>}
+              {options.length > 6 && !isColorField(key) && <label class="category-option-search">Buscar en {label.toLowerCase()} <input type="search" data-option-search /></label>}
+              {isColorField(key) && options.length > 0 ? (
+                <div class="category-swatch-grid" role="group" aria-label={label}>
+                  {options.map(({ id, label: option }) => (
+                    <label class="category-swatch-option" title={option}>
+                      <input type="checkbox" name={key} value={id} data-facet aria-label={option} />
+                      <span class="category-swatch" style={{ background: swatch(id) }} aria-hidden="true">{!swatch(id) && '?'}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : options.map(({ id, label: option, count }) => (
+                <label class="category-option" data-label={option}>
+                  <input type="checkbox" name={key} value={id} data-facet />
+                  <span>{option}</span><span class="category-option-count">({count})</span>
+                </label>
+              ))}
+            </details>
+          ))}
+          <details open={Boolean(bounds)}>
+            <summary>Precio{!bounds && <span class="category-filter-pending"> Por confirmar</span>}</summary>
+            {bounds ? <>
+              <div class="category-price-labels"><span>{currency.format(bounds[0])}</span><span>{currency.format(bounds[1])}</span></div>
+              <div class="category-price-values">
+                <label>Mínimo (COP)<input name="precioMin" data-price="min" type="number" min={bounds[0]} max={bounds[1]} value={bounds[0]} /></label>
+                <label>Máximo (COP)<input name="precioMax" data-price="max" type="number" min={bounds[0]} max={bounds[1]} value={bounds[1]} /></label>
+              </div>
+              {bounds[0] !== bounds[1] && <div class="category-price-track">
+                <input type="range" aria-label="Precio mínimo" data-price="min" min={bounds[0]} max={bounds[1]} value={bounds[0]} />
+                <input type="range" aria-label="Precio máximo" data-price="max" min={bounds[0]} max={bounds[1]} value={bounds[1]} />
+              </div>}
+            </> : <p class="category-note">El rango se habilitará cuando se confirmen los precios.</p>}
+          </details>
+        </div>
+      </aside>
+      <section aria-label="Resultados">
+        <p class="category-count" data-result-count role="status">{formatCount(items.length)}</p>
+        <ul class="category-chips" aria-label="Filtros activos" data-chips hidden></ul>
+        <div class="category-grid" data-product-grid>
+          {items.map((product, index) => (
+            <div data-card={product.id} hidden={index >= PAGE_SIZE}><ProductCard product={product} showCategory={false} /></div>
+          ))}
+        </div>
+        <div class="catalog-empty" data-empty hidden={items.length > 0}>
+          <p>No encontramos productos con esos criterios.</p>
+          <button class="category-plain" type="button" data-clear>Ver todos los productos de esta categoría</button>
+        </div>
+        <nav class="category-pagination" data-pagination aria-label="Paginación" hidden={initialPages <= 1}></nav>
+        <noscript><style is:inline>[data-card][hidden] { display: block !important; }</style><p>Activa JavaScript para usar los filtros y el orden.</p></noscript>
+      </section>
+    </div>
+    <dialog class="category-dialog" id="catalog-filter-dialog" aria-label="Filtros del catálogo">
+      <button type="button" class="category-plain" data-close-filters>Cerrar filtros</button>
+      <div data-mobile-filters></div>
+      <button type="button" class="catalog-button" data-close-filters>Ver resultados</button>
+    </dialog>
+  </div>
+</Layout>
+<script>
+  import { initializeCatalog } from './category-client';
+  document.querySelectorAll<HTMLElement>('[data-category-page]').forEach(initializeCatalog);
+</script>
+

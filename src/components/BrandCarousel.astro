@@ -1,0 +1,134 @@
+---
+const logos: [name: string, file: string, width: number][] = [
+  ['Ray-Ban', 'ray-ban.webp', 59],
+  ['Addi', 'addi.webp', 80],
+  ['Sistecrédito', 'sistecredito.webp', 112],
+  ['Brilla', 'brilla.webp', 67],
+  ['SURA', 'sura.webp', 80],
+  ['Bold', 'bold.webp', 76],
+  ['Nequi', 'nequi.svg', 76],
+  ['Bancolombia', 'bancolombia.svg', 92],
+  ['Davivienda', 'davivienda.webp', 52],
+  ['DaviPlata', 'daviplata.webp', 32],
+];
+---
+<section class="wrap brand-carousel" aria-label="Marcas y servicios" data-brand-carousel>
+  <div class="brand-heading">
+    <h2>Marcas y medios de pago</h2>
+    <button class="brand-playback" type="button" aria-controls="brand-strip" hidden>Pausar</button>
+  </div>
+  <div class="brand-mask">
+    <div class="brand-strip" id="brand-strip" tabindex="0" aria-label="Logos de marcas y servicios">
+      <div class="brand-track">
+      {[false, true].map((duplicate) => (
+        <ul class="brand-group" data-duplicate={duplicate ? '' : undefined} aria-hidden={duplicate ? 'true' : undefined}>
+          {logos.map(([name, file, width]) => (
+            <li><button type="button" data-logo={file} tabindex={duplicate ? -1 : undefined} aria-pressed="false">
+              <img src={`/images/logos/${file}`} alt={name} width={width} height="35" decoding="async" />
+            </button></li>
+          ))}
+        </ul>
+      ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .brand-carousel { padding-block: clamp(2rem, 5vw, 3.8rem) 0; }
+  .brand-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
+  .brand-heading h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); letter-spacing: -.035em; }
+  .brand-playback { display: none; padding: .3rem .45rem; border: 0; background: transparent; color: var(--accent); font-size: .85rem; }
+  @media (any-pointer: coarse) { .brand-playback:not([hidden]) { display: inline-block; } }
+  .brand-mask { position: relative; --fade: clamp(1rem, 5vw, 3.75rem); }
+  [data-loop] .brand-mask { mask-image: linear-gradient(to right, transparent, black var(--fade)); }
+
+  .brand-strip { overflow-x: auto; padding-block: .3rem .65rem; }
+    .brand-track { display: flex; width: max-content; }
+  [data-loop] .brand-strip { overflow: hidden; }
+  [data-loop] .brand-track {
+    animation: brand-slide var(--loop-duration, 48s) linear infinite paused;
+  }
+  [data-loop][data-visible]:not([data-paused]) .brand-track { animation-play-state: running; }
+  [data-loop] .brand-strip:has(:focus-visible) .brand-track { animation-play-state: paused !important; }
+  @media (hover: hover) {
+    [data-loop] .brand-strip:hover .brand-track { animation-play-state: paused !important; }
+  }
+  @keyframes brand-slide { to { transform: translate3d(-50%, 0, 0); } }
+  .brand-group { display: flex; flex: none; align-items: center; gap: .6rem; list-style: none; padding: 0 .6rem 0 0; margin: 0; }
+  .brand-group li { flex: 0 0 clamp(8rem, 14vw, 10.7rem); }
+  .brand-group button { width: 100%; min-height: 4.8rem; padding: .65rem .85rem; border: 0; background: transparent; }
+  .brand-group button:focus-visible { outline-offset: -3px; }
+  .brand-group img { display: block; max-width: 100%; height: 2.1875rem; margin-inline: auto; object-fit: contain; filter: grayscale(1); opacity: .74; transition: filter .25s ease, opacity .25s ease; }
+  .brand-group button:is(:hover,:focus-visible,[aria-pressed='true']) img { filter: grayscale(0); opacity: 1; }
+  :global([data-theme='dark']) .brand-group img { filter: grayscale(1) brightness(0) invert(1); }
+  :global([data-theme='dark']) .brand-group button:is(:hover,:focus-visible,[aria-pressed='true']) img {
+    filter: drop-shadow(0 0 .85px #edf7fc);
+  }
+  :global([data-theme='dark']) .brand-group button[data-logo='bancolombia.svg']:is(:hover,:focus-visible,[aria-pressed='true']) img {
+    filter: invert(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand-playback:not([hidden]) { display: none; }
+    [data-loop] .brand-track { animation: none; }
+  }
+  [data-duplicate] { display: none; }
+  [data-loop] [data-duplicate] { display: flex; }
+</style>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-brand-carousel]');
+  const strip = carousel?.querySelector<HTMLElement>('.brand-strip');
+  const group = carousel?.querySelector<HTMLElement>('.brand-group');
+  const playback = carousel?.querySelector<HTMLButtonElement>('.brand-playback');
+
+  if (carousel && strip && group && playback) {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const logos = strip.querySelectorAll<HTMLButtonElement>('[data-logo]');
+    let selection: string | undefined;
+    let paused = false;
+
+
+    const renderSelection = () => {
+      for (const logo of logos) logo.setAttribute('aria-pressed', String(logo.dataset.logo === selection));
+      playback.textContent = paused ? 'Reanudar' : 'Pausar';
+      carousel.toggleAttribute('data-paused', paused);
+    };
+
+    const updateMotion = () => {
+      carousel.toggleAttribute('data-loop', !reduceMotion.matches);
+      playback.hidden = reduceMotion.matches;
+
+    };
+
+    strip.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const logo = event.target.closest<HTMLButtonElement>('[data-logo]');
+      if (!logo) return;
+      selection = selection === logo.dataset.logo ? undefined : logo.dataset.logo;
+      paused = Boolean(selection);
+      renderSelection();
+
+    });
+
+    playback.addEventListener('click', () => {
+      paused = !paused;
+      if (!paused) selection = undefined;
+      renderSelection();
+
+    });
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      carousel.toggleAttribute('data-visible', entry.isIntersecting);
+    });
+    visibility.observe(carousel);
+
+    const sizing = new ResizeObserver(([entry]) => {
+      carousel.style.setProperty('--loop-duration', `${entry.borderBoxSize[0].inlineSize / 35}s`);
+    });
+    sizing.observe(group);
+
+    reduceMotion.addEventListener('change', updateMotion);
+    updateMotion();
+  }
+</script>

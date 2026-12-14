@@ -1,0 +1,252 @@
+---
+import { business } from '../data/contact';
+import { productCategories } from '../data/products';
+import '../styles/global.css';
+import '../styles/navigation.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (path: string) => pathname === path ? 'page' : undefined;
+const onCatalog = pathname === '/catalogo' || pathname.startsWith('/catalogo/');
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/logo_optica_montoya.svg" />
+    <title>{title.includes('Óptica Montoya') ? title : `${title} · Óptica Montoya`}</title>
+    <script is:inline>
+      (() => {
+        let preference;
+        try { preference = localStorage.getItem('montoya-theme'); } catch {}
+        document.documentElement.dataset.theme = preference === 'dark' || preference === 'light'
+          ? preference
+          : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label="Óptica Montoya, inicio">
+          <img class="logo logo-light" src="/logo_optica_montoya.svg" alt="" width="160" height="64" />
+          <img class="logo logo-dark" src="/logo_optica_montoya_dark.svg" alt="" width="160" height="64" />
+        </a>
+
+        <nav id="site-nav" aria-label="Navegación principal">
+          <div class="catalog-menu">
+            <button
+              class:list={['catalog-trigger', { active: onCatalog }]}
+              type="button"
+              aria-expanded="false"
+              aria-controls="catalog-menu"
+            >
+              <span class="nav-label">Catálogo</span>
+              <span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div id="catalog-menu" class="menu-flyout" hidden>
+              <div class="menu-panel">
+                {productCategories.map((category) => (
+                  <a class="menu-category" href={category.href} aria-current={current(category.href)}>
+                    <span class="menu-icon" aria-hidden="true">
+                      {category.id === 'gafas-de-sol' ? (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="3.5" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                        </svg>
+                      ) : category.id === 'lentes-de-contacto' ? (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                          <ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-25 12 12)" /><path d="M5.8 14.5c2-3.8 5.3-5.8 10-6.5" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="6.5" cy="13" r="4.1" /><circle cx="17.5" cy="13" r="4.1" /><path d="M10.6 13c.8-1.4 2-1.4 2.8 0M2.5 12 2 8m19.5 4 .5-4" />
+                        </svg>
+                      )}
+                    </span>
+                    <span>{category.title}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+          <a href="/nosotros" aria-current={current('/nosotros')}><span class="nav-label">Nosotros</span></a>
+          <a href="/contacto" aria-current={current('/contacto')}><span class="nav-label">Contacto</span></a>
+          <a class="appointment-link" href="/contacto">Agendar cita <span aria-hidden="true">↗</span></a>
+        </nav>
+
+        <div class="header-actions">
+          <button class="mobile-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+            <span class="mobile-toggle-label">Menú</span><span class="mobile-toggle-icon" aria-hidden="true">☰</span>
+          </button>
+          <a class="cart-link" href="/carrito" aria-label="Carrito, 0 productos" aria-current={current('/carrito')}>
+            <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H6" />
+              <circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
+            </svg>
+            <span class="cart-label">Carrito</span>
+            <span class="cart-count" aria-hidden="true">0</span>
+          </a>
+          <button class="theme-toggle" type="button" aria-label="Modo oscuro" aria-pressed="false">
+            <span class="theme-sun" aria-hidden="true">☀</span>
+            <span class="theme-moon" aria-hidden="true">☾</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido" class="site-main" tabindex="-1"><slot /></main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="Óptica Montoya, inicio">
+            <img class="logo logo-light" src="/logo_optica_montoya.svg" alt="" width="160" height="64" />
+            <img class="logo logo-dark" src="/logo_optica_montoya_dark.svg" alt="" width="160" height="64" />
+          </a>
+        </div>
+        <div class="footer-details">
+          <address><a href={business.directions}>{business.address} · {business.city}</a></address>
+          <div class="footer-hours">
+            <span class="footer-detail-label">Horarios</span>
+            {business.hours.map((hour) => <span>{hour}</span>)}
+          </div>
+          <div class="footer-whatsapp">
+            <span class="footer-detail-label">WhatsApp</span>
+            {business.whatsapp
+              ? <a href={`https://wa.me/${business.whatsapp}`}>+{business.whatsapp}</a>
+              : <span>Número por confirmar</span>}
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Enlaces del pie de página">
+          <a href="/">Inicio</a>
+          <a href="/catalogo/gafas-oftalmicas">Catálogo</a>
+          <a href="/nosotros">Nosotros</a>
+          <a href="/contacto">Contacto</a>
+        </nav>
+        <p class="footer-copyright">© {year} Óptica Montoya</p>
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const themeToggle = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
+      const catalog = document.querySelector<HTMLElement>('.catalog-menu')!;
+      const trigger = catalog.querySelector<HTMLButtonElement>('.catalog-trigger')!;
+      const flyout = document.querySelector<HTMLElement>('#catalog-menu')!;
+      const mobileToggle = document.querySelector<HTMLButtonElement>('.mobile-toggle')!;
+      const nav = document.querySelector<HTMLElement>('#site-nav')!;
+      const cartLink = document.querySelector<HTMLAnchorElement>('.cart-link')!;
+      const cartCount = document.querySelector<HTMLElement>('.cart-count')!;
+      const desktop = matchMedia('(min-width: 1141px)');
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+
+      function setTheme(theme: string) {
+        const dark = theme === 'dark';
+        root.dataset.theme = dark ? 'dark' : 'light';
+        themeToggle.setAttribute('aria-pressed', String(dark));
+      }
+
+      setTheme(root.dataset.theme ?? 'light');
+      themeToggle.addEventListener('click', () => {
+        const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        setTheme(theme);
+        try { localStorage.setItem('montoya-theme', theme); } catch {}
+      });
+
+      systemTheme.addEventListener('change', () => {
+        try { if (localStorage.getItem('montoya-theme')) return; } catch {}
+        setTheme(systemTheme.matches ? 'dark' : 'light');
+      });
+
+      function setCatalog(open: boolean) {
+        trigger.setAttribute('aria-expanded', String(open));
+        flyout.hidden = !open;
+      }
+
+      function setMobile(open: boolean) {
+        mobileToggle.setAttribute('aria-expanded', String(open));
+        nav.toggleAttribute('data-open', open);
+        if (!open) setCatalog(false);
+      }
+
+      trigger.addEventListener('click', (event) => {
+        if (event instanceof PointerEvent && event.pointerType === 'mouse' && desktop.matches && catalog.matches(':hover') && !flyout.hidden) return;
+        setCatalog(flyout.hidden);
+      });
+      catalog.addEventListener('pointerenter', (event) => {
+        if (desktop.matches && event.pointerType === 'mouse') setCatalog(true);
+      });
+      catalog.addEventListener('pointerleave', (event) => {
+        if (desktop.matches && event.pointerType === 'mouse' && !catalog.contains(document.activeElement)) setCatalog(false);
+      });
+      catalog.addEventListener('focusout', (event) => {
+        if (!catalog.contains(event.relatedTarget as Node | null) && !(desktop.matches && catalog.matches(':hover'))) setCatalog(false);
+      });
+      flyout.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element) || !event.target.closest('a')) return;
+        setCatalog(false);
+        if (!desktop.matches) setMobile(false);
+      });
+      nav.addEventListener('click', (event) => {
+        if (!desktop.matches && event.target instanceof Element && event.target.closest('a')) {
+          mobileToggle.focus();
+          setMobile(false);
+        }
+      });
+      mobileToggle.addEventListener('click', () => setMobile(!nav.hasAttribute('data-open')));
+      desktop.addEventListener('change', () => setMobile(false));
+
+      document.addEventListener('pointerdown', (event) => {
+        const target = event.target as Node;
+        if (!catalog.contains(target)) setCatalog(false);
+        if (!nav.contains(target) && !mobileToggle.contains(target)) setMobile(false);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        if (!flyout.hidden) {
+          if (catalog.contains(document.activeElement)) trigger.focus();
+          setCatalog(false);
+        } else if (nav.hasAttribute('data-open')) {
+          setMobile(false);
+          mobileToggle.focus();
+        }
+      });
+
+      function readCartCount() {
+        try {
+          const cart: unknown = JSON.parse(localStorage.getItem('montoya-cart') ?? '[]');
+          if (!Array.isArray(cart)) return 0;
+          return cart.reduce((total, item) => {
+            const quantity = Number(item?.quantity);
+            return total + (Number.isFinite(quantity) && quantity > 0 ? quantity : 0);
+          }, 0);
+        } catch {
+          return 0;
+        }
+      }
+
+      function updateCartCount() {
+        const count = readCartCount();
+        cartCount.textContent = count > 99 ? '99+' : String(count);
+        cartLink.setAttribute('aria-label', `Carrito, ${count} ${count === 1 ? 'producto' : 'productos'}`);
+      }
+
+      updateCartCount();
+      addEventListener('pageshow', updateCartCount);
+      addEventListener('storage', (event) => {
+        if (event.key === 'montoya-cart' || event.key === null) updateCartCount();
+      });
+      addEventListener('montoya-cart-change', updateCartCount);
+    </script>
+  </body>
+</html>
