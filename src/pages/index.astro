@@ -32,12 +32,6 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
       <div class="glasses-shadow"></div>
       <img class="glasses-fallback" src="/images/home/floating-glasses.webp" alt="" width="768" height="480" fetchpriority="high" />
       <FloatingGlasses client:media="(prefers-reduced-motion: no-preference)" />
-      <p class="glasses-credit">
-        <a href="https://sketchfab.com/3d-models/pervert-glasses-4-431e22ec077c4f91b65958e1c36b9bfe">Pervert Glasses 4</a> ·
-        <a href="https://sketchfab.com/vmmaniac">Roberto Domínguez</a> ·
-        <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a> ·
-        <a href="/images/home/FLOATING-GLASSES-SOURCES.md">Adaptación web</a>
-      </p>
     </div>
   </section>
 
@@ -92,6 +86,13 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
   </section>
 
   <section class="wrap final-action"><div><h2>Hablemos de tu visión.</h2><p>Consulta cómo solicitar una evaluación visual en la óptica.</p></div><a class="primary" href="/contacto?consulta=examen">Consultar disponibilidad ↗</a></section>
+  <p class="wrap glasses-credit">
+    Modelo 3D:
+    <a href="https://sketchfab.com/3d-models/pervert-glasses-4-431e22ec077c4f91b65958e1c36b9bfe">Pervert Glasses 4</a> ·
+    <a href="https://sketchfab.com/vmmaniac">Roberto Domínguez</a> ·
+    <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a> ·
+    <a href="/images/home/FLOATING-GLASSES-SOURCES.md">Adaptación web</a>
+  </p>
 </Layout>
 <script>
   const reveal = document.querySelector<HTMLElement>('[data-reveal]');

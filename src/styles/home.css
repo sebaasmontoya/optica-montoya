@@ -32,21 +32,6 @@
 .glasses-fallback, .floating-glasses { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .floating-glasses { pointer-events: auto; }
 .glasses-fallback { object-fit: contain; }
-.glasses-credit {
-  position: absolute;
-  z-index: 1;
-  inset: auto .75rem .65rem;
-  width: fit-content;
-  margin: 0;
-  padding: .35rem .55rem;
-  border-radius: .45rem;
-  background: #030d2eed;
-  color: #eaf6ff;
-  font-size: .75rem;
-  line-height: 1.55;
-}
-.glasses-credit a { color: inherit; text-decoration: underline; }
-.glasses-credit a:focus-visible { outline-color: #caf0f8; outline-offset: 2px; }
 .optical-scene:has(.floating-glasses[data-ready]) .glasses-fallback { visibility: hidden; }
 .glasses-shadow {
   position: absolute;
@@ -174,3 +159,11 @@
 
 .product-section .section-heading { justify-content: center; text-align: center; }
 .product-catalog-action { display: flex; justify-content: flex-start; }
+
+.glasses-credit {
+  margin-block: 1rem 0;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.6;
+}
+.glasses-credit a { color: inherit; text-decoration: underline; }
