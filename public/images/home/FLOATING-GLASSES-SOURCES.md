@@ -1,14 +1,13 @@
-# Floating browline glasses
+# Floating glasses asset attribution
 
-The GLB is an original unbranded model created for Óptica Montoya. The geometry,
-acetate brows and temples, metal eyewires and bridge, silicone pads, and curved
-clear lenses were modeled from scratch. No external model, texture, logo, or
-product mesh is included. Óptica Montoya may use and adapt these assets.
+[Pervert Glasses 4](https://sketchfab.com/3d-models/pervert-glasses-4-431e22ec077c4f91b65958e1c36b9bfe)
+by [Roberto Domínguez](https://sketchfab.com/vmmaniac) is licensed under
+[Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+The original Sketchfab download embeds the same title, creator, source, and license.
+No separate textures were embedded in the source file.
 
-The transparent WebP is a still from the same model rendered in the homepage
-scene and carries the same permissions.
-
-Visual reference for the revised silhouette and proportions: [Pervert Glasses 4
-by Roberto Domínguez](https://sketchfab.com/3d-models/pervert-glasses-4-431e22ec077c4f91b65958e1c36b9bfe)
-on Sketchfab, listed under CC BY 4.0. The reference was viewed as artwork.
-The site serves the independently modeled, unbranded geometry and matching still.
+The homepage GLB uses the downloaded frame geometry. For web display, the open
+pose was baked, lens and temple logo meshes and unused rig data were removed,
+the geometry was scaled and positioned, and the translucent lenses and nose
+pads were adapted for the transparent canvas. The fallback WebP was rendered
+from that adapted model. Both adaptations are provided under CC BY 4.0.
