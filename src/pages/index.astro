@@ -64,10 +64,12 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
 
 
 
-  <section class="philosophy section-space" data-reveal aria-labelledby="philosophy-title"><div class="wrap">
-    <p class="overline">Nuestro enfoque</p>
-    <h2 id="philosophy-title" aria-label={philosophy}>{philosophy.split(' ').map((word) => <><span class="reveal-word" aria-hidden="true">{Array.from(word, (letter) => <span class="reveal-letter" data-letter={letter}><span>{letter}</span></span>)}</span>{' '}</>)}</h2>
-  </div></section>
+  <div data-reveal>
+    <section class="philosophy section-space" aria-labelledby="philosophy-title"><div class="wrap">
+      <p class="overline">Nuestro enfoque</p>
+      <h2 id="philosophy-title" aria-label={philosophy}>{philosophy.split(' ').map((word) => <><span class="reveal-word" aria-hidden="true">{Array.from(word, (letter) => <span class="reveal-letter" data-letter={letter}><span>{letter}</span></span>)}</span>{' '}</>)}</h2>
+    </div></section>
+  </div>
 
   <section class="wrap section-space category-cards" aria-labelledby="categories-title">
     <h2 class="category-heading" id="categories-title">Nuestro catálogo</h2>
@@ -99,37 +101,31 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
 </Layout>
 <script>
   const reveal = document.querySelector<HTMLElement>('[data-reveal]');
-  const letters = reveal?.querySelectorAll<HTMLElement>('.reveal-letter') ?? [];
-  const lastLetter = Array.from(letters).at(-1);
+  const panel = reveal?.querySelector<HTMLElement>('.philosophy');
+  const letters = Array.from(reveal?.querySelectorAll<HTMLElement>('.reveal-letter') ?? []);
+  const first = letters[0];
+  const last = letters.at(-1);
+  const header = document.querySelector<HTMLElement>('.site-header');
   const textMotion = matchMedia('(prefers-reduced-motion: no-preference)');
   let queued = false;
   let lastRevealProgress = -1;
-  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  let startTop = 0;
+  let distance = 1;
+  const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
   function renderScroll() {
     queued = false;
-    if (reveal && lastLetter && textMotion.matches) {
-      const start = reveal.getBoundingClientRect().top;
-      const finalLine = lastLetter.getBoundingClientRect();
-      const lineCenter = finalLine.top + finalLine.height / 2;
-      const distance = innerHeight * .86 - start;
-      const remaining = lineCenter - innerHeight / 2;
-      const progress = clamp(distance / (distance + remaining));
-      if (progress !== lastRevealProgress) {
-        lastRevealProgress = progress;
-        letters.forEach((letter, index) => {
-          const emphasis = clamp(progress * letters.length - index);
-          letter.style.setProperty('--letter-weight', String(440 + 385 * emphasis));
-          letter.style.setProperty('--letter-progress', (100 * emphasis) + '%');
-        });
-      }
-    } else if (lastRevealProgress !== -1) {
-      lastRevealProgress = -1;
-      for (const letter of letters) {
-        letter.style.removeProperty('--letter-weight');
-        letter.style.removeProperty('--letter-progress');
-      }
-    }
+    if (!reveal || !textMotion.matches) return;
+
+    const progress = clamp((startTop - reveal.getBoundingClientRect().top) / distance);
+    if (progress === lastRevealProgress) return;
+
+    lastRevealProgress = progress;
+    letters.forEach((letter, index) => {
+      const emphasis = clamp(progress * letters.length - index);
+      letter.style.setProperty('--letter-weight', String(440 + 385 * emphasis));
+      letter.style.setProperty('--letter-progress', (100 * emphasis) + '%');
+    });
   }
 
   function schedule() {
@@ -138,10 +134,47 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
     requestAnimationFrame(renderScroll);
   }
 
+  function measureReveal() {
+    if (!reveal || !panel || !first || !last) return;
+    if (!textMotion.matches) {
+      reveal.removeAttribute('data-pinned');
+      lastRevealProgress = -1;
+      for (const letter of letters) {
+        letter.style.removeProperty('--letter-weight');
+        letter.style.removeProperty('--letter-progress');
+      }
+      return;
+    }
+
+    const panelTop = panel.getBoundingClientRect().top;
+    const firstTop = first.getBoundingClientRect().top - panelTop;
+    const lastLine = last.getBoundingClientRect();
+    const lastBottom = lastLine.bottom - panelTop;
+    const headerHeight = header?.offsetHeight ?? 0;
+
+    startTop = innerHeight - firstTop;
+    // Keep the previous scroll distance from the section entrance to the final line.
+    distance = innerHeight * .36 + lastBottom - lastLine.height / 2;
+    const endTop = startTop - distance;
+    const centeredTop = (innerHeight + headerHeight - firstTop - lastBottom) / 2;
+    const pinTop = Math.min(innerHeight - lastBottom - 12, centeredTop + innerHeight * .12);
+    const fits = lastBottom - firstTop <= innerHeight - headerHeight - 24;
+    const hold = fits ? Math.max(0, pinTop - endTop) : 0;
+    reveal.style.setProperty('--reveal-pin-top', pinTop + 'px');
+    reveal.style.setProperty('--reveal-hold', hold + 'px');
+    reveal.toggleAttribute('data-pinned', hold > 0);
+    schedule();
+  }
+
+  if (panel) {
+    const observer = new ResizeObserver(measureReveal);
+    observer.observe(panel);
+    if (header) observer.observe(header);
+  }
   addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', schedule);
-  textMotion.addEventListener('change', schedule);
-  schedule();
+  addEventListener('resize', measureReveal);
+  textMotion.addEventListener('change', measureReveal);
+  measureReveal();
 
   if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
     for (const panel of document.querySelectorAll<HTMLElement>('.care-panel')) {
