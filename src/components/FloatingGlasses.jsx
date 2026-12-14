@@ -5,7 +5,7 @@ import { MathUtils } from 'three';
 
 const modelUrl = '/images/home/floating-glasses.glb';
 const tilt = MathUtils.degToRad(10);
-const rest = [.28, .34, -.12];
+const rest = [.23, .36, -.10];
 const clampAxis = (value) => MathUtils.clamp(value, -1, 1);
 
 class SceneBoundary extends Component {
@@ -121,11 +121,12 @@ export default function FloatingGlasses() {
           <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 6], fov: 32 }} gl={{ alpha: true, antialias: true }}>
             <ContextObserver onLost={showFallback} />
             <ambientLight intensity={.65} />
-            <directionalLight position={[2, 4, 5]} color="#ffe2c6" intensity={2.65} />
-            <directionalLight position={[-3, 1, 2]} color="#a9e4ff" intensity={1.45} />
+            <directionalLight position={[2, 4, 5]} color="#ffebda" intensity={2.45} />
+            <directionalLight position={[-3, 1, 2]} color="#c9e9ff" intensity={1.75} />
             <Suspense fallback={null}>
               <Environment resolution={128}>
                 <Lightformer form="rect" position={[0, 4, 4]} rotation={[.4, 0, -.3]} scale={[5, 1, 1]} intensity={3} />
+                <Lightformer form="rect" position={[1, -2, 3]} rotation={[-.6, 0, .24]} scale={[3.4, .35, 1]} intensity={2} />
                 <Lightformer form="rect" position={[-4, 1, 1]} rotation={[0, -1.2, 0]} scale={[2.5, 4, 1]} color="#a9e4ff" intensity={1.6} />
               </Environment>
               <Glasses pointer={pointer} onReady={setReady} />
