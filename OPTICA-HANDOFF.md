@@ -31,11 +31,13 @@ Read this handoff and the Proposal 2 AGENTS.md at the start of each work request
 - Homepage - Optica Montoya
 - Catalog - Optica Montoya
 
-## Integration
+## Integration and review
 
 - Start a preview in your worktree with npm run dev -- --host 127.0.0.1 --port followed by your assigned port.
-- Commit only your task files on your role branch. Report the commit, changed files, shared interface changes, tests and blockers in your chat.
-- The Orchestrator reviews each branch diff and integrates branches into main one at a time, then verifies the combined site. If an integration exposes a conflict, coordinate with the file owner before resolving it.
-- Before the next task, bring main into your role branch from a clean worktree with git merge main. Coordinate conflicts or pending changes with the Orchestrator. Keep local environment settings and generated dependencies out of Git.
+- Confirm your assigned branch before each edit. Commit your task files and push only your role branch to origin. Keep local environment settings and generated dependencies out of Git.
+- When there are changes ready to review, open or update a draft pull request from your role branch into main. Report its link, the commit, changed files, shared interface changes, tests, and blockers in your chat.
+- The Orchestrator gathers the branch diff and test results in Orchestrator - Optica Montoya. The user reviews the changes here and explicitly authorizes the merge. Only the Orchestrator handles integration after that authorization.
+- Integrate pull requests one at a time and verify the combined site. If an integration exposes a conflict, coordinate with the file owner before resolving it.
+- Before the next task, fetch origin and merge origin/main into your role branch from a clean worktree. Coordinate conflicts or pending changes with the Orchestrator. Preserve shared branch history and avoid force-pushing.
 
-Status: The two roles have isolated local worktrees. No website implementation task has been assigned.
+Status: Homepage and Catalog have isolated worktrees and GitHub branches. Open pull requests once a role has a change to review.
