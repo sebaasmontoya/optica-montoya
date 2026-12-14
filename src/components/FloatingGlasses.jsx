@@ -115,7 +115,7 @@ export default function FloatingGlasses() {
   const active = supported && !failed;
   const showFallback = () => setFailed(true);
   return (
-    <div ref={container} className="floating-glasses" data-ready={active && ready ? '' : undefined}>
+    <div ref={container} className="floating-glasses" aria-hidden="true" data-ready={active && ready ? '' : undefined}>
       {active && (
         <SceneBoundary onFailure={showFallback}>
           <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 6], fov: 32 }} gl={{ alpha: true, antialias: true }}>
