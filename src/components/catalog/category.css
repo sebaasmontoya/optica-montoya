@@ -1,8 +1,44 @@
-.category-page { padding-block: clamp(2.5rem, 7vw, 5rem); }
+.category-page { padding-block: 1rem clamp(2.5rem, 7vw, 5rem); }
 .category-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; color:var(--muted); font-size:.86rem; }
-.category-heading { margin: 1.75rem 0 clamp(1.5rem, 4vw, 2.75rem); }
-.category-heading h1 { margin:0; font: 500 clamp(2.65rem, 6vw, 5rem)/1 "Bricolage Grotesque Variable",sans-serif; letter-spacing:-.055em; }
-.category-heading p { max-width:55ch; color:var(--muted); }
+.category-banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(13rem, 30vw, 25rem);
+  background: #15273e;
+  color: #fff;
+}
+.category-banner img,
+.category-banner::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.category-banner img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center 48%;
+}
+.category-banner[data-category="gafas-de-sol"] img { object-position: center 26%; }
+.category-banner::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent 20%, #050a11f2 100%);
+}
+:root[data-theme="dark"] .category-banner::after {
+  background: linear-gradient(to bottom, #080f2333 15%, #030611fa 100%);
+}
+.category-banner__content { padding-block: clamp(1.25rem, 4vw, 2.5rem); }
+.category-banner h1 {
+  margin: 0;
+  font: 500 clamp(2.35rem, 6vw, 5rem)/1 "Bricolage Grotesque Variable", sans-serif;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+  text-shadow: 0 1px 8px #050a11dd;
+}
+.category-breadcrumb { margin-block-end: 1rem; }
 .category-controls { display:flex; flex-wrap:wrap; gap:.85rem; align-items:end; padding-block:1rem; border-block:1px solid var(--line); }
 .category-controls label { margin-inline-start:auto; }
 .category-controls label, .category-price-values label, .category-option-search { display:grid; gap:.3rem; min-width:0; color:var(--muted); font-size:.82rem; font-weight:650; }
