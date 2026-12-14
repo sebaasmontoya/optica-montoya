@@ -29,20 +29,20 @@
   box-shadow: 0 0 2.5rem .25rem #00b4d866;
   transform: rotate(-12deg);
 }
-.glass {
+.glasses-fallback, .floating-glasses { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.floating-glasses { pointer-events: auto; }
+.glasses-fallback { object-fit: contain; }
+.optical-scene:has(.floating-glasses[data-ready]) .glasses-fallback { visibility: hidden; }
+.glasses-shadow {
   position: absolute;
-  top: 12%;
-  width: clamp(9rem, 25vw, 24rem);
-  height: 76%;
-  border: 1px solid #caf0f8b0;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 35% 32%, #caf0f84d, transparent 56%), linear-gradient(150deg, #90e0ef38, #0077b608 50%, #90e0ef66);
-  box-shadow: inset .8rem 0 2rem #ade8f43b, inset -.6rem -.4rem 1.6rem #00b4d866, 1rem 1rem 3rem #03045e70;
-  transform: rotate(24deg) skewY(-9deg);
+  inset: 69% 14% 12%;
+  background: radial-gradient(ellipse, #01032690, transparent 70%);
+  filter: blur(7px);
 }
-.glass-rear { left: 54%; opacity: .7; }
-.glass-mid { left: 37%; opacity: .84; }
-.glass-front { left: 21%; }
+@media (prefers-reduced-motion: reduce) {
+  .floating-glasses { display: none; }
+  .optical-scene:has(.floating-glasses[data-ready]) .glasses-fallback { visibility: visible; }
+}
 .section-space { padding-block: clamp(2.6rem, 6vw, 5.5rem); }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 1.7rem; }
 .care-panel {
@@ -140,9 +140,6 @@
 .final-action .primary { background: #caf0f8; color: #03045e; border-color: #caf0f8; }
 @media (max-width: 760px) {
   .care-panel { min-height: 13rem; }
-  .glass-front { left: 12%; }
-  .glass-mid { left: 30%; }
-  .glass-rear { left: 48%; }
 }
 
 
@@ -158,7 +155,6 @@
   .opening-copy h1 { font-size: clamp(3rem, 4.8vw, 4.85rem); text-wrap: wrap; }
   .opening-copy .actions { justify-content: flex-start; }
   .optical-scene { margin-top: 0; }
-  .optical-scene .glass { width: 39%; }
 }
 
 .product-section .section-heading { justify-content: center; text-align: center; }

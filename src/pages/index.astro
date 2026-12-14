@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
+import FloatingGlasses from '../components/FloatingGlasses.jsx';
 import BrandCarousel from '../components/BrandCarousel.astro';
 import Locations from '../components/Locations.astro';
 import FeaturedProducts from '../components/FeaturedProducts.astro';
@@ -27,7 +28,10 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
       <div class="actions"><a class="primary" href="/contacto?consulta=examen">Solicitar un examen visual <span aria-hidden="true">↗</span></a><a class="secondary" href={opticalCategory.href}>Ver gafas oftálmicas</a></div>
     </div>
     <div class="optical-scene" aria-hidden="true">
-      <div class="scene-grid"></div><i class="beam"></i><i class="glass glass-rear"></i><i class="glass glass-mid"></i><i class="glass glass-front"></i>
+      <div class="scene-grid"></div><i class="beam"></i>
+      <div class="glasses-shadow"></div>
+      <img class="glasses-fallback" src="/images/home/floating-glasses.webp" alt="" width="768" height="480" fetchpriority="high" />
+      <FloatingGlasses client:media="(prefers-reduced-motion: no-preference)" />
     </div>
   </section>
 
