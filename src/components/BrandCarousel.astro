@@ -11,8 +11,21 @@ const logos: [name: string, file: string, width: number][] = [
   ['Davivienda', 'davivienda.webp', 52],
   ['DaviPlata', 'daviplata.webp', 32],
 ];
+const whiteBackgroundLogos = new Set(['sistecredito.webp', 'davivienda.webp', 'daviplata.webp']);
 ---
 <section class="wrap brand-carousel" aria-label="Marcas y servicios" data-brand-carousel>
+  <svg class="brand-filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="brand-remove-white" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" result="brand-mask" type="matrix" values="
+          0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          -4 -4 -4 0 12" />
+        <feComposite in="SourceGraphic" in2="brand-mask" operator="in" />
+      </filter>
+    </defs>
+  </svg>
   <div class="brand-heading">
     <h2>Marcas y medios de pago</h2>
     <button class="brand-playback" type="button" aria-controls="brand-strip" hidden>Pausar</button>
@@ -23,7 +36,7 @@ const logos: [name: string, file: string, width: number][] = [
       {[false, true].map((duplicate) => (
         <ul class="brand-group" data-duplicate={duplicate ? '' : undefined} aria-hidden={duplicate ? 'true' : undefined}>
           {logos.map(([name, file, width]) => (
-            <li><button type="button" data-logo={file} tabindex={duplicate ? -1 : undefined} aria-pressed="false">
+            <li><button type="button" data-logo={file} data-white-background={whiteBackgroundLogos.has(file) ? '' : undefined} tabindex={duplicate ? -1 : undefined} aria-pressed="false">
               <img src={`/images/logos/${file}`} alt={name} width={width} height="35" decoding="async" />
             </button></li>
           ))}
@@ -36,6 +49,7 @@ const logos: [name: string, file: string, width: number][] = [
 
 <style>
   .brand-carousel { padding-block: clamp(2rem, 5vw, 3.8rem) 0; }
+  .brand-filters { position: absolute; }
   .brand-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .85rem; }
   .brand-heading h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); letter-spacing: -.035em; }
   .brand-playback { display: none; padding: .3rem .45rem; border: 0; background: transparent; color: var(--accent); font-size: .85rem; }
@@ -64,6 +78,21 @@ const logos: [name: string, file: string, width: number][] = [
   :global([data-theme='dark']) .brand-group img { filter: grayscale(1) brightness(0) invert(1); }
   :global([data-theme='dark']) .brand-group button:is(:hover,:focus-visible,[aria-pressed='true']) img {
     filter: drop-shadow(0 0 .85px #edf7fc);
+  }
+  :global([data-theme='dark']) .brand-group button[data-white-background] img {
+    filter: url(#brand-remove-white) grayscale(1) brightness(0) invert(1);
+  }
+  :global([data-theme='dark']) .brand-group button[data-white-background]:is(:hover,:focus-visible,[aria-pressed='true']) img {
+    filter: url(#brand-remove-white) drop-shadow(0 0 .85px #edf7fc);
+  }
+  :global([data-theme='dark']) .brand-group button[data-logo='daviplata.webp']:not(:hover,:focus-visible,[aria-pressed='true']) img {
+    filter: url(#brand-remove-white) grayscale(1);
+  }
+  :global([data-theme='dark']) .brand-group button[data-logo='ray-ban.webp'] img {
+    filter: grayscale(1);
+  }
+  :global([data-theme='dark']) .brand-group button[data-logo='ray-ban.webp']:is(:hover,:focus-visible,[aria-pressed='true']) img {
+    filter: none;
   }
   :global([data-theme='dark']) .brand-group button[data-logo='bancolombia.svg']:is(:hover,:focus-visible,[aria-pressed='true']) img {
     filter: invert(1);
