@@ -1,6 +1,9 @@
-The floating-glasses.glb is an original, unbranded geometric model created for
-this repository. It contains no imported models, textures, or logos. Óptica
-Montoya may use and adapt the model for its website.
+# Floating browline glasses
 
-The floating-glasses.webp fallback is a still capture of the same original
-model, with a transparent background. It uses the same permissions.
+The GLB is an original unbranded model created for Óptica Montoya. The geometry,
+acetate brows and temples, metal eyewires and bridge, silicone pads, and curved
+clear lenses were modeled from scratch. No external model, texture, logo, or
+product mesh is included. Óptica Montoya may use and adapt these assets.
+
+The transparent WebP is a still from the same model rendered in the homepage
+scene and carries the same permissions.
