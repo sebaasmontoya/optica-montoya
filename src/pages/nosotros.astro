@@ -11,8 +11,9 @@ const history = {
 
 const team = [
   { title: 'Te escuchamos', copy: 'Queremos entender cómo ves en los momentos que más importan en tu día.', photo: '/images/home/collection-bobby-lovejoy.jpg' },
-  { title: 'Te orientamos', copy: 'Resolvemos tus preguntas y te explicamos las opciones para tu salud visual.', photo: '/images/services/eye-exam.webp' },
-  { title: 'Te acompañamos', copy: 'Te damos tiempo para probar tus monturas y elegir con tranquilidad.', photo: '/images/home/hero-hassaan-here.jpg' },
+  { title: 'Te orientamos', copy: 'Resolvemos tus preguntas y te explicamos las opciones para tu salud visual.', photo: '/images/nosotros/portrait-sachdeva.webp' },
+  { title: 'Te acompañamos', copy: 'Te damos tiempo para probar tus monturas y elegir con tranquilidad.', photo: '/images/nosotros/portrait-morais.webp' },
+  { title: 'Seguimos contigo', copy: 'Si tienes dudas al usar tus lentes nuevos, cuéntanos cómo te sientes con ellos.', photo: '/images/nosotros/portrait-buehner.webp' },
 ];
 ---
 <Layout title="Nosotros | Óptica Montoya" description="Conoce Óptica Montoya en Pereira y nuestra forma de acompañarte en el cuidado de tu salud visual.">
@@ -21,8 +22,15 @@ const team = [
       <p class="overline">Conoce nuestra esencia</p>
       <h1 id="about-title">Mucho más que una óptica</h1>
       <figure class="intro-photo">
-        <img src="/images/services/eye-exam.webp" alt="" fetchpriority="high" />
-        <figcaption>Imagen de referencia · Foto de la sede pendiente</figcaption>
+        <img
+          src="/images/nosotros/optical-shop.webp"
+          srcset="/images/nosotros/optical-shop-small.webp 900w, /images/nosotros/optical-shop.webp 1800w"
+          sizes="(max-width: 760px) calc(100vw - 2rem), (max-width: 78rem) calc(100vw - 3.5rem), 74rem"
+          width="1800" height="1013"
+          alt="Monturas expuestas en estantes iluminados dentro de una óptica"
+          fetchpriority="high"
+        />
+        <figcaption>Óptica de referencia</figcaption>
       </figure>
     </div>
   </section>
@@ -39,12 +47,15 @@ const team = [
   </section>
   <section class="team wrap" aria-labelledby="team-title">
     <h2 id="team-title">Nuestro equipo</h2>
+    <p class="team-note">Retratos de referencia con modelos.</p>
     <div class="team-grid">
-      {team.map(({ title, copy, photo }, index) => (
+      {team.map(({ title, copy, photo }) => (
         <article class="team-card">
-          {index !== 1 && <img src={photo} alt="" loading="lazy" />}
-          <div><h3>{title}</h3><p>{copy}</p></div>
-          {index === 1 && <img src={photo} alt="" loading="lazy" />}
+          <img src={photo} alt="" loading="lazy" />
+          <div class="team-panel">
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </div>
         </article>
       ))}
     </div>
@@ -60,23 +71,59 @@ const team = [
     grid-template-columns: 1fr 1fr;
     gap: clamp(2rem, 7vw, 7rem);
   }
-  .intro { text-align: center; padding-block-start: clamp(3rem, 7vw, 7rem); }
-  .intro-heading { display: grid; justify-items: center; text-align: center; }
-  .intro-heading h1, .intro-heading .overline { width: 100%; max-width: none; text-align: center; }
-  figure.intro-photo { width: 100%; margin: clamp(2rem, 5vw, 4rem) 0 0; }
+  .intro { text-align: center; padding-block-start: clamp(2.75rem, 6vw, 5rem); }
+  .intro-heading { display: grid; justify-items: center; }
+  .intro-heading .overline { margin: 0 0 clamp(.9rem, 2.3vw, 1.6rem); }
+  .intro-heading h1 {
+    max-inline-size: 11ch;
+    font-size: clamp(2.8rem, 7.6vw, 7.25rem);
+    line-height: .98;
+    text-wrap: balance;
+  }
+  figure.intro-photo {
+    width: 100%;
+    margin: clamp(1.75rem, 4vw, 3.5rem) 0 0;
+    border-radius: clamp(.6rem, 1.2vw, 1rem);
+  }
   .team { padding-block: 0 clamp(3rem, 8vw, 7rem); }
-  .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); margin-top: 2rem; }
-  .team-card { display: grid; grid-template-rows: 1fr 1fr; align-content: stretch; border-radius: 1.3rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
-  .team-card img { display: block; height: 100%; min-height: 0; aspect-ratio: 4 / 3; }
-  .team-card > div { padding: clamp(1rem, 2.5vw, 2rem); align-self: center; }
-  .team-card p:not(.overline) { margin-top: .6rem; }
+  .team-grid {
+    --team-gap: clamp(.55rem, 1.2vw, .95rem);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--team-gap);
+    margin-top: 1.5rem;
+  }
+  .team-card { display: flex; flex-direction: column; gap: var(--team-gap); min-width: 0; }
+  .team-card img {
+    aspect-ratio: 4 / 5;
+    object-position: 50% 40%;
+    border-radius: 1rem;
+    background: var(--care);
+  }
+  .team-card:nth-child(2) img { object-position: 50% 32%; }
+  .team-card:nth-child(4) img { object-position: 72% 40%; }
+  .team-panel {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    padding: clamp(1rem, 2.35vw, 1.85rem);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+  .team-panel p:not(.overline) { margin-top: .6rem; font-size: clamp(1rem, 1.25vw, 1.13rem); }
+  .team p.team-note { margin-top: .7rem; font-size: .9rem; }
+  @media (min-width: 960px) {
+    .team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .team-card:nth-child(even) img { order: 1; }
+  }
   h3 { color: var(--ink); font-size: clamp(1.35rem, 2.3vw, 2rem); margin: 0; }
   .chapter { margin-top: clamp(2rem, 6vw, 6rem); }
   .chapter:nth-child(even) figure { order: -1; }
   p:not(.overline) { max-width: 42ch; font-size: clamp(1.06rem, 1.5vw, 1.28rem); margin: 1.4rem 0 0; }
   figure { position: relative; margin: 0; border-radius: 1.6rem; overflow: hidden; background: var(--care); }
   img { width: 100%; aspect-ratio: 5/4; object-fit: cover; }
-  .intro img { aspect-ratio: 2.45; min-height: 240px; max-height: 68svh; }
+  .intro-photo img { height: auto; aspect-ratio: 2.65; object-position: 50% 46%; }
   figcaption {
     position: absolute;
     inset: auto auto 1rem 1rem;
@@ -90,6 +137,9 @@ const team = [
   @media (max-width: 760px) {
     .chapter, .team-grid { grid-template-columns: 1fr; gap: 1.5rem; }
     .chapter:nth-child(even) figure { order: 0; }
+    .intro-photo img { aspect-ratio: 3 / 2; }
+    .intro-photo figcaption { inset: auto auto .65rem .65rem; max-width: calc(100% - 1.3rem); text-align: left; }
+    .team-card img { aspect-ratio: 5 / 6; }
   }
   @keyframes enter {
     from { opacity: 0; transform: translateY(1rem); }
