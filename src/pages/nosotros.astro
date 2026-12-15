@@ -3,65 +3,48 @@ import Journey from '../components/nosotros/Journey.astro';
 import Values from '../components/nosotros/Values.astro';
 import Layout from '../layouts/BaseLayout.astro';
 
-const chapters = [
-  {
-    label: 'Nuestra historia',
-    title: 'Los primeros pasos',
-    text: 'Historia pendiente de confirmar. Aquí contaremos quiénes fundaron Óptica Montoya, cuándo abrió sus puertas y cómo fueron sus primeros años.',
-    image: '/images/catalog/glasses-paper.jpg',
-    photo: 'Archivo histórico',
-  },
-  {
-    label: 'Nuestra evolución',
-    title: 'Lo que ha cambiado',
-    text: 'Hitos pendientes de confirmar. Queremos mostrar cómo han cambiado los espacios de atención y qué novedades han llegado a la óptica.',
-    image: '/images/catalog/glasses-case.jpg',
-    photo: 'Evolución de la óptica',
-  },
-];
+const history = {
+  title: 'Los primeros pasos',
+  text: 'Historia pendiente de confirmar. Aquí contaremos quiénes fundaron Óptica Montoya, cuándo abrió sus puertas y cómo fueron sus primeros años.',
+  image: '/images/catalog/glasses-paper.jpg',
+};
 
 const team = [
   { title: 'Te escuchamos', copy: 'Queremos entender cómo ves en los momentos que más importan en tu día.', photo: '/images/home/collection-bobby-lovejoy.jpg' },
   { title: 'Te orientamos', copy: 'Resolvemos tus preguntas y te explicamos las opciones para tu salud visual.', photo: '/images/services/eye-exam.webp' },
-  { title: 'Te acompañamos', copy: 'Te damos tiempo para probar tus monturas y elegir con tranquilidad.', photo: '/images/catalog/glasses-case.jpg' },
+  { title: 'Te acompañamos', copy: 'Te damos tiempo para probar tus monturas y elegir con tranquilidad.', photo: '/images/home/hero-hassaan-here.jpg' },
 ];
 ---
 <Layout title="Nosotros | Óptica Montoya" description="Conoce Óptica Montoya en Pereira y nuestra forma de acompañarte en el cuidado de tu salud visual.">
   <section class="intro" aria-labelledby="about-title">
-    <div class="wrap">
+    <div class="wrap intro-heading">
       <p class="overline">Conoce nuestra esencia</p>
       <h1 id="about-title">Mucho más que una óptica</h1>
+      <figure class="intro-photo">
+        <img src="/images/services/eye-exam.webp" alt="" fetchpriority="high" />
+        <figcaption>Imagen de referencia · Foto de la sede pendiente</figcaption>
+      </figure>
     </div>
-    <figure>
-      <img src="/images/services/eye-exam.webp" alt="" fetchpriority="high" />
-      <figcaption>Imagen de referencia · Foto de la sede pendiente</figcaption>
-    </figure>
   </section>
   <Journey />
   <section class="about wrap" aria-labelledby="history-title">
     <h2 id="history-title">Nuestra historia</h2>
-    {chapters.map(({ label, title, text, image, photo }) => (
-      <article class="chapter">
-        <div>
-          {label !== 'Nuestra historia' && <p class="overline">{label}</p>}
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </div>
-        <figure>
-          <img src={image} alt="" loading="lazy" />
-          <figcaption>Foto pendiente · {photo}</figcaption>
-        </figure>
-      </article>
-    ))}
+    <article class="chapter">
+      <div><h3>{history.title}</h3><p>{history.text}</p></div>
+      <figure>
+        <img src={history.image} alt="" loading="lazy" />
+        <figcaption>Imagen de referencia · Foto histórica pendiente</figcaption>
+      </figure>
+    </article>
   </section>
   <section class="team wrap" aria-labelledby="team-title">
     <h2 id="team-title">Nuestro equipo</h2>
-    <p class="team-note">Imágenes de referencia · Fotografías del equipo pendientes.</p>
     <div class="team-grid">
-      {team.map(({ title, copy, photo }) => (
+      {team.map(({ title, copy, photo }, index) => (
         <article class="team-card">
-          <img src={photo} alt="" loading="lazy" />
+          {index !== 1 && <img src={photo} alt="" loading="lazy" />}
           <div><h3>{title}</h3><p>{copy}</p></div>
+          {index === 1 && <img src={photo} alt="" loading="lazy" />}
         </article>
       ))}
     </div>
@@ -78,14 +61,14 @@ const team = [
     gap: clamp(2rem, 7vw, 7rem);
   }
   .intro { text-align: center; padding-block-start: clamp(3rem, 7vw, 7rem); }
-  .intro figure { border-radius: 0; margin-block-start: clamp(2rem, 5vw, 4rem); }
+  .intro-heading { display: grid; justify-items: center; text-align: center; }
+  .intro-heading h1, .intro-heading .overline { width: 100%; max-width: none; text-align: center; }
+  figure.intro-photo { width: 100%; margin: clamp(2rem, 5vw, 4rem) 0 0; }
   .team { padding-block: 0 clamp(3rem, 8vw, 7rem); }
-  .team-note { color: var(--muted); }
   .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); margin-top: 2rem; }
   .team-card { display: grid; grid-template-rows: 1fr 1fr; align-content: stretch; border-radius: 1.3rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
-  .team-card img { height: 100%; min-height: 0; }
+  .team-card img { display: block; height: 100%; min-height: 0; aspect-ratio: 4 / 3; }
   .team-card > div { padding: clamp(1rem, 2.5vw, 2rem); align-self: center; }
-  .team-card:nth-child(2) img { order: 1; }
   .team-card p:not(.overline) { margin-top: .6rem; }
   h3 { color: var(--ink); font-size: clamp(1.35rem, 2.3vw, 2rem); margin: 0; }
   .chapter { margin-top: clamp(2rem, 6vw, 6rem); }
