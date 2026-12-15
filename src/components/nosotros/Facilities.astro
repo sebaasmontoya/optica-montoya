@@ -1,0 +1,49 @@
+---
+const spaces = [
+  ['Tienda', 'catalog/glasses-case.jpg'],
+  ['Consultorio', 'services/eye-exam.webp'],
+  ['Equipos', 'catalog/glasses-white.jpg'],
+  ['Zona de atención', 'catalog/glasses-paper.jpg'],
+];
+---
+<section aria-labelledby="spaces-title">
+  <div class="gallery wrap">
+    <h2 id="spaces-title">Nuestros espacios</h2>
+    <div class="window">
+      <div class="track">
+        {spaces.map(([name, photo]) => (
+          <figure>
+            <img src={'/images/' + photo} loading="lazy" alt="" />
+            <figcaption>{name} · Foto real pendiente</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .gallery { padding-block: clamp(4rem, 8vw, 8rem); }
+  .window { margin-top: 2rem; }
+  .track { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  figure { margin: 0; }
+  img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 1.6rem; }
+  figcaption { margin-top: .75rem; color: var(--muted); }
+  @media (max-width: 760px) { .track { grid-template-columns: 1fr; } }
+  @keyframes slide { to { transform: translateX(calc(100cqw - 100%)); } }
+  @supports (animation-timeline: view()) and (width: 1cqw) {
+    @media (min-width: 960px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+      section { height: 290svh; view-timeline: --facilities; }
+      .gallery { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding: 5rem 0 1rem; }
+      .window { overflow: clip; container-type: inline-size; }
+      .track {
+        display: flex;
+        width: max-content;
+        animation: slide linear both;
+        animation-timeline: --facilities;
+        animation-range: contain 0% contain 100%;
+      }
+      figure { width: 68cqw; }
+      img { height: min(54svh, 46cqw); }
+    }
+  }
+</style>
