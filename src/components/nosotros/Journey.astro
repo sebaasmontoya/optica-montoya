@@ -1,0 +1,55 @@
+---
+import { pereira, cartago } from './outlines';
+const route = 'M150 129 C300 24 400 275 614 107';
+---
+<section aria-labelledby="journey-title">
+  <div class="stage wrap">
+    <p class="overline">Nuestro recorrido</p>
+    <h2 id="journey-title">Pereira y Cartago</h2>
+    <p>Propuesta en revisión. La expansión a Cartago está por confirmar.</p>
+    <svg viewBox="0 0 780 280" aria-hidden="true">
+      <path d={pereira} /><path d={cartago} />
+      <path class="trail" d={route} stroke-dasharray="5 8" />
+      <path class="trail trace" d={route} pathLength="1" />
+      <circle cx="150" cy="129" r="10" />
+      <circle class="arrival" cx="614" cy="107" r="10" />
+      <text x="150" y="96">Pereira</text>
+      <text x="614" y="74">Cartago</text>
+    </svg>
+    <small>Contornos adaptados de <a href="https://www.geoboundaries.org/api/current/gbOpen/COL/ADM2/">DANE vía geoBoundaries</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Recorrido ilustrativo, sin escala</small>
+  </div>
+</section>
+
+<style>
+  section { background: var(--care); }
+  .stage { text-align: center; padding-block: 4rem; }
+  svg { display: block; width: 100%; max-height: 44svh; margin: 1rem auto; color: var(--accent); }
+  path { fill: var(--surface); stroke: currentColor; stroke-width: 1.5; }
+  .trail { fill: none; stroke-width: 3; }
+  .trace { stroke-dasharray: 1; }
+  circle { fill: currentColor; stroke: var(--surface); stroke-width: 4; }
+  text {
+    font-size: clamp(21px, 4vw, 34px);
+    font-weight: 750;
+    text-anchor: middle;
+    fill: var(--ink);
+    stroke: var(--care);
+    stroke-width: 7;
+    paint-order: stroke;
+  }
+  @media (max-width: 760px) { text { font-size: 36px; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes arrive { to { stroke: var(--blue-400); stroke-width: 9; } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 650px) {
+      section { height: 190svh; view-timeline: --journey; }
+      .stage { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding: 5rem 0 1rem; }
+      .trace, .arrival {
+        animation: draw linear both;
+        animation-timeline: --journey;
+        animation-range: contain 0% contain 86%;
+      }
+      .arrival { animation-name: arrive; animation-range: contain 86% contain 96%; }
+    }
+  }
+</style>
