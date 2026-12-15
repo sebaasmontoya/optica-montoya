@@ -3,46 +3,114 @@
 .opening-copy h1 { max-width: 17ch; }
 .opening-copy > p:not(.overline) { margin: 1.35rem 0 0; max-width: 47ch; font-size: clamp(1.05rem,2vw,1.25rem); }
 .optical-scene {
+  --scene-edge: color-mix(in oklab, var(--care), var(--blue-300) 55%);
+  --scene-floor: color-mix(in oklab, var(--care), var(--blue-500) 28%);
+  --scene-focus: color-mix(in oklab, var(--surface), var(--blue-100) 52%);
+  --scene-orbit: color-mix(in oklab, var(--blue-700) 32%, transparent);
+  --scene-rim: color-mix(in oklab, var(--surface) 72%, transparent);
+  --scene-grain: color-mix(in oklab, var(--blue-700) 22%, transparent);
+  --scene-shadow: color-mix(in oklab, var(--blue-800) 28%, transparent);
   position: relative;
   isolation: isolate;
   height: clamp(18rem, 36vw, 33rem);
   margin-top: 2.6rem;
   overflow: hidden;
-  border: 1px solid var(--blue-700);
+  border: 1px solid var(--scene-edge);
   border-radius: 1.35rem;
-  background: radial-gradient(ellipse at 85% 90%, #0077b6 0%, transparent 48%), radial-gradient(ellipse at 7% 8%, #023e8a, transparent 60%), #03045e;
+  background:
+    radial-gradient(ellipse at 49% 42%, var(--scene-focus) 4%, transparent 68%),
+    radial-gradient(ellipse at 97% 4%, var(--glow), transparent 54%),
+    linear-gradient(149deg, var(--surface), var(--care) 40%, var(--scene-floor) 100%);
+  box-shadow: 0 1.1rem 2.9rem -1.8rem var(--scene-shadow);
 }
-.scene-grid {
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(#ade8f42c 1px,transparent 1px),linear-gradient(90deg,#ade8f42c 1px,transparent 1px);
-  background-size: 2.65rem 2.65rem;
-  mask-image: linear-gradient(110deg, #0008, transparent 36%, #000 100%);
+:root[data-theme='dark'] .optical-scene {
+  --scene-edge: color-mix(in oklab, var(--surface), var(--blue-700) 36%);
+  --scene-floor: color-mix(in oklab, var(--bg), var(--blue-900) 40%);
+  --scene-focus: color-mix(in oklab, var(--care), var(--blue-600) 74%);
+  --scene-orbit: color-mix(in oklab, var(--blue-400) 34%, transparent);
+  --scene-rim: color-mix(in oklab, var(--blue-200) 26%, transparent);
+  --scene-grain: color-mix(in oklab, var(--blue-300) 34%, transparent);
+  --scene-shadow: color-mix(in oklab, var(--bg) 74%, transparent);
 }
-.beam {
-  position: absolute;
-  top: 48%;
-  left: -4%;
-  right: -4%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #48cae4 37%, #caf0f8 62%, transparent);
-  box-shadow: 0 0 2.5rem .25rem #00b4d866;
-  transform: rotate(-12deg);
+.scene-depth, .scene-grain { position: absolute; inset: 0; pointer-events: none; }
+.scene-grain {
+  background: radial-gradient(circle, var(--scene-grain) .75px, transparent 1.25px) 0 0 / 10px 10px;
+  mask-image: radial-gradient(ellipse at 48% 44%, transparent 25%, currentColor 90%);
 }
-.glass {
+.scene-orbit, .scene-orbit::before, .scene-orbit::after {
   position: absolute;
-  top: 12%;
-  width: clamp(9rem, 25vw, 24rem);
-  height: 76%;
-  border: 1px solid #caf0f8b0;
+  border: 1px solid var(--scene-orbit);
   border-radius: 50%;
-  background: radial-gradient(ellipse at 35% 32%, #caf0f84d, transparent 56%), linear-gradient(150deg, #90e0ef38, #0077b608 50%, #90e0ef66);
-  box-shadow: inset .8rem 0 2rem #ade8f43b, inset -.6rem -.4rem 1.6rem #00b4d866, 1rem 1rem 3rem #03045e70;
-  transform: rotate(24deg) skewY(-9deg);
 }
-.glass-rear { left: 54%; opacity: .7; }
-.glass-mid { left: 37%; opacity: .84; }
-.glass-front { left: 21%; }
+.scene-orbit {
+  inset: 17% -13% 15%;
+  transform: rotate(-24deg);
+  background: linear-gradient(142deg, transparent 36%, var(--glow), transparent 75%);
+  box-shadow: inset 0 0 2.5rem var(--glow);
+  mask-image: linear-gradient(105deg, currentColor 4%, transparent 45%, currentColor 84%);
+}
+.scene-orbit::before, .scene-orbit::after { content: ''; }
+.scene-orbit::before {
+  inset: 8% 8% -21% 12%;
+  transform: rotate(40deg);
+  border-inline-end-color: var(--scene-rim);
+}
+.scene-orbit::after {
+  inset: -19% 17% 8% 1%;
+  transform: rotate(-12deg);
+  border-block-start-color: var(--scene-rim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-grain {
+    inset: -1rem;
+    animation: scene-grain-drift 27s ease-in-out infinite alternate;
+  }
+  .scene-orbit { animation: scene-orbit-drift 22s ease-in-out infinite alternate; }
+  .scene-glints { position: absolute; inset: 0; }
+  .scene-glints::before, .scene-glints::after {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: .4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--scene-rim);
+    box-shadow: 0 0 .8rem .15rem var(--glow);
+    content: '';
+    offset-path: ellipse(49.8% 49.7% at 50% 50%);
+    animation: scene-glint-travel 24s linear infinite;
+  }
+  .scene-glints::after {
+    width: .25rem;
+    opacity: .65;
+    offset-path: ellipse(43% 40% at 52% 53%);
+    animation: scene-glint-travel 36s -17s linear infinite reverse;
+  }
+}
+@keyframes scene-orbit-drift {
+  from { transform: translate3d(-1%, 0, 0) rotate(-29deg); }
+  to { transform: translate3d(1%, -2%, 0) rotate(-17deg); }
+}
+@keyframes scene-grain-drift {
+  from { transform: translate3d(-.3rem, .2rem, 0); }
+  to { transform: translate3d(.5rem, -.55rem, 0); }
+}
+@keyframes scene-glint-travel {
+  to { offset-distance: 100%; }
+}
+.glasses-fallback, .floating-glasses { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.floating-glasses { pointer-events: auto; }
+.glasses-fallback { object-fit: contain; }
+.optical-scene:has(.floating-glasses[data-ready]) .glasses-fallback { visibility: hidden; }
+.glasses-shadow {
+  position: absolute;
+  inset: 69% 14% 12%;
+  background: radial-gradient(ellipse, var(--scene-shadow), transparent 70%);
+  filter: blur(7px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-glasses { display: none; }
+  .optical-scene:has(.floating-glasses[data-ready]) .glasses-fallback { visibility: visible; }
+}
 .section-space { padding-block: clamp(2.6rem, 6vw, 5.5rem); }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 1.7rem; }
 .care-panel {
@@ -140,9 +208,6 @@
 .final-action .primary { background: #caf0f8; color: #03045e; border-color: #caf0f8; }
 @media (max-width: 760px) {
   .care-panel { min-height: 13rem; }
-  .glass-front { left: 12%; }
-  .glass-mid { left: 30%; }
-  .glass-rear { left: 48%; }
 }
 
 
@@ -158,8 +223,16 @@
   .opening-copy h1 { font-size: clamp(3rem, 4.8vw, 4.85rem); text-wrap: wrap; }
   .opening-copy .actions { justify-content: flex-start; }
   .optical-scene { margin-top: 0; }
-  .optical-scene .glass { width: 39%; }
 }
 
 .product-section .section-heading { justify-content: center; text-align: center; }
 .product-catalog-action { display: flex; justify-content: flex-start; }
+
+.glasses-credit {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.6;
+}
+.glasses-credit a { color: inherit; text-decoration: underline; }
