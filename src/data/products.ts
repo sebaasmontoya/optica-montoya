@@ -68,6 +68,7 @@ export interface Product {
   requestOptions?: ProductRequestOption[];
   available?: boolean;
   promoted?: boolean;
+  featured?: boolean;
   provisional?: boolean;
   specificationSources?: string[];
 }
@@ -405,7 +406,7 @@ const additionalDemoProducts: Product[] = [
   demoEyewear('lucero-kids', 'Lucero', 'gafas-kids', 'imagenes_optica_codex/monturas/01-neil-large-dorado.png', 'Brote Junior', 179900, { genero: 'Unisex', color: 'Dorado', forma: 'Ovalada', material: 'Metal', tamano: 'Mediana', edad: '10–12 años', flexibilidad: 'Rígida', disponibilidad: 'Disponible (muestra)' }),
 ];
 
-export const products: Product[] = [
+const demoProducts: Product[] = [
   ...referenceProducts.map((product) => {
     const demo = demoById[product.id];
     if (!demo) return product;
@@ -419,9 +420,20 @@ export const products: Product[] = [
   ...additionalDemoProducts,
 ];
 
-export const featuredProducts = products.filter((product) =>
-  product.categoryId !== 'lentes-de-contacto' || product.id === 'biofinity-energys',
-);
+const snapshots = import.meta.glob<Product[]>('./google-catalog.generated.json', {
+  eager: true,
+  import: 'default',
+});
+
+const syncedProducts = snapshots['./google-catalog.generated.json'];
+export const usesGoogleCatalog = syncedProducts !== undefined;
+export const products = syncedProducts ?? demoProducts;
+
+export const featuredProducts = usesGoogleCatalog
+  ? products.filter((product) => product.featured || product.promoted)
+  : products.filter((product) =>
+    product.categoryId !== 'lentes-de-contacto' || product.id === 'biofinity-energys',
+  );
 
 export const getProductCategory = (categoryId: ProductCategoryId) =>
   productCategories.find((category) => category.id === categoryId)!;

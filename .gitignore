@@ -3,3 +3,6 @@ dist/
 .astro/
 .env
 .env.local
+src/data/google-catalog.generated.json
+src/data/google-catalog.generated.json.tmp
+public/images/catalog-sync/
