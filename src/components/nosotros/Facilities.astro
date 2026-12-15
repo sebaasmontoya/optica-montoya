@@ -32,7 +32,7 @@ const spaces = [
   @keyframes slide { to { transform: translateX(calc(100cqw - 100%)); } }
   @supports (animation-timeline: view()) and (width: 1cqw) {
     @media (min-width: 960px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
-      section { height: 290svh; view-timeline: --facilities; }
+      section { height: 290svh; view-timeline-inset: 0; view-timeline-name: --facilities; }
       .gallery { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding: 5rem 0 1rem; }
       .window { overflow: clip; container-type: inline-size; }
       .track {
