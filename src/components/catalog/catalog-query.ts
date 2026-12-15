@@ -1,12 +1,13 @@
 import type { Product, ProductCategoryId } from '../../data/products';
 
-const frame = [['marca','Marca'],['genero','Género'],['color','Color de montura']];
-const commercial = [['promocion','Promociones']];
-const categoryFields: Record<ProductCategoryId, string[][]> = {
-  'gafas-con-formula': frame,
-  'gafas-de-sol': [...frame, ['color-lente','Color del lente'], ['polarizacion','Polarización']],
-  'lentes-de-contacto': [['marca','Marca'],['familia','Familia'],['tipo-de-correccion','Tipo de corrección'],['reemplazo','Frecuencia de reemplazo'],['unidades','Lentes por caja'],['color','Color']],
-  'gafas-kids': [...frame.filter(([key]) => key !== 'genero'), ['edad','Rango de edad'], ['flexibilidad','Flexibilidad']],
+const baseFields = [['promocion', 'Promociones'], ['marca', 'Marca']] as const;
+const frameColor = ['color', 'Color'] as const;
+const kidsGenderOrder = ['Niño', 'Niña', 'Unisex'];
+const categoryFields: Record<ProductCategoryId, ReadonlyArray<readonly [string, string]>> = {
+  'gafas-con-formula': [...baseFields, frameColor],
+  'gafas-de-sol': [...baseFields, frameColor, ['color-lente', 'Color de lente']],
+  'lentes-de-contacto': baseFields,
+  'gafas-kids': [...baseFields, frameColor, ['genero', 'Género']],
 };
 
 export const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
@@ -18,7 +19,7 @@ export const sorts = [
 ] as const;
 
 export function catalogFields(category: ProductCategoryId, products: Product[]) {
-  return [...categoryFields[category], ...commercial].map(([key, label]) => {
+  return categoryFields[category].map(([key, label]) => {
     const options = new Map<string, {id: string; label: string; count: number}>();
     for (const product of products) {
       for (const [id, value] of new Map(valuesFor(product, key).map(value => [optionId(value), value]))) {
@@ -27,7 +28,10 @@ export function catalogFields(category: ProductCategoryId, products: Product[]) 
         else options.set(id, {id, label: value, count: 1});
       }
     }
-    return { key, label, options: [...options.values()].sort((a, b) => a.label.localeCompare(b.label, 'es')) };
+    const ordered = key === 'genero'
+      ? kidsGenderOrder.flatMap(label => options.get(optionId(label)) ?? [])
+      : [...options.values()].sort((a, b) => a.label.localeCompare(b.label, 'es'));
+    return { key, label, options: ordered };
   });
 }
 

@@ -1,0 +1,50 @@
+---
+import { currency, isColorField, swatch, type CatalogFields, type PriceBounds } from './catalog-query';
+
+interface Props {
+  fields: CatalogFields;
+  bounds: PriceBounds;
+}
+
+const { fields, bounds } = Astro.props;
+---
+<div data-filter-panel>
+  <h2 class="category-filter-title"><span class="category-filter-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg></span><span>Filtros</span></h2>
+  <button class="category-plain" type="button" data-clear hidden>Limpiar filtros</button>
+  {fields.map(({ key, label, options }) => (
+    <details open={options.length > 0}>
+      <summary>{label}{options.length === 0 && <span class="category-filter-pending"> Por confirmar</span>}</summary>
+      {options.length === 0 && <p class="category-note">Aún no hay datos para filtrar por este criterio.</p>}
+      {options.length > 6 && !isColorField(key) && <label class="category-option-search">Buscar en {label.toLowerCase()} <input type="search" data-option-search /></label>}
+      {isColorField(key) && options.length > 0 ? (
+        <div class="category-swatch-grid" role="group" aria-label={label}>
+          {options.map(({ id, label: option }) => (
+            <label class="category-swatch-option" title={option}>
+              <input type="checkbox" name={key} value={id} data-facet aria-label={option} />
+              <span class="category-swatch" style={{ background: swatch(id) }} aria-hidden="true">{!swatch(id) && '?'}</span>
+            </label>
+          ))}
+        </div>
+      ) : options.map(({ id, label: option, count }) => (
+        <label class="category-option" data-label={option}>
+          <input type="checkbox" name={key} value={id} data-facet />
+          <span>{option}</span><span class="category-option-count">({count})</span>
+        </label>
+      ))}
+    </details>
+  ))}
+  <details open={Boolean(bounds)}>
+    <summary>Precio{!bounds && <span class="category-filter-pending"> Por confirmar</span>}</summary>
+    {bounds ? <>
+      <div class="category-price-labels"><span>{currency.format(bounds[0])}</span><span>{currency.format(bounds[1])}</span></div>
+      <div class="category-price-values">
+        <label>Mínimo (COP)<input name="precioMin" data-price="min" type="number" min={bounds[0]} max={bounds[1]} value={bounds[0]} /></label>
+        <label>Máximo (COP)<input name="precioMax" data-price="max" type="number" min={bounds[0]} max={bounds[1]} value={bounds[1]} /></label>
+      </div>
+      {bounds[0] !== bounds[1] && <div class="category-price-track">
+        <input type="range" aria-label="Precio mínimo" data-price="min" min={bounds[0]} max={bounds[1]} value={bounds[0]} />
+        <input type="range" aria-label="Precio máximo" data-price="max" min={bounds[0]} max={bounds[1]} value={bounds[1]} />
+      </div>}
+    </> : <p class="category-note">El rango se habilitará cuando se confirmen los precios.</p>}
+  </details>
+</div>

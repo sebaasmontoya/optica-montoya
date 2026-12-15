@@ -51,7 +51,16 @@
 .category-filter-icon svg { width:1.15rem; height:1.15rem; }
 .category-layout h2,.category-dialog h2 { margin:0 0 .65rem; font-size:1.25rem; }
 .category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.75rem,2vw,1.75rem); }
-.category-count,.category-note { color:var(--muted); margin:0 0 1rem; }
+.category-result-status {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  margin:0;
+}
+.category-note { color:var(--muted); margin:0 0 1rem; }
 .category-note { font-size:.88rem; }
 .category-page details { border-top:1px solid var(--line); padding-block:.3rem .65rem; }
 .category-page summary { cursor:pointer; padding:.6rem 0; font-weight:700; }
