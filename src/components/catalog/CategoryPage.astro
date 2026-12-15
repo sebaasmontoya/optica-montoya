@@ -30,16 +30,10 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
     <nav class="category-breadcrumb" aria-label="Ruta de navegación">
       <a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">{category.title}</span>
     </nav>
-    <div class="category-controls">
-      <button class="category-filter-trigger" type="button" data-open-filters hidden aria-haspopup="dialog" aria-controls="catalog-filter-dialog"><svg class="category-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg><span>Filtros</span><span data-filter-count></span></button>
-      <label>Ordenar por
-        <select data-sort>{sorts.map(([value,label]) => <option value={value}>{label}</option>)}</select>
-      </label>
-    </div>
     <div class="category-layout">
       <aside aria-label="Filtros" data-desktop-filters>
         <div data-filter-panel>
-          <h2 class="category-filter-title"><svg class="category-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg><span>Filtros</span></h2>
+          <h2 class="category-filter-title"><span class="category-filter-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg></span><span>Filtros</span></h2>
           <button class="category-plain" type="button" data-clear hidden>Limpiar filtros</button>
           {fields.map(({ key, label, options }) => (
             <details open={options.length > 0}>
@@ -82,6 +76,12 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
       <section aria-label="Resultados">
         <p class="category-count" data-result-count role="status">{formatCount(items.length)}</p>
         <ul class="category-chips" aria-label="Filtros activos" data-chips hidden></ul>
+        <div class="category-controls">
+          <button class="category-filter-trigger" type="button" data-open-filters hidden aria-haspopup="dialog" aria-controls="catalog-filter-dialog"><span class="category-filter-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg></span><span>Filtros</span><span data-filter-count></span></button>
+          <label>Ordenar por
+            <select data-sort>{sorts.map(([value,label]) => <option value={value}>{label}</option>)}</select>
+          </label>
+        </div>
         <div class="category-grid" data-product-grid>
           {items.map((product, index) => (
             <div data-card={product.id} hidden={index >= PAGE_SIZE}><ProductCard product={product} showCategory={false} /></div>
