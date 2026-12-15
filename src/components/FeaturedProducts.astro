@@ -1,5 +1,5 @@
 ---
-import { featuredProducts, getProductCategory, productCategories } from '../data/products';
+import { featuredProducts, productCategories } from '../data/products';
 import ProductCard from './catalog/ProductCard.astro';
 
 const categoryMenu = [
@@ -35,11 +35,7 @@ const categoryMenu = [
         data-promoted={product.promoted === true ? 'true' : 'false'}
         hidden={product.categoryId !== 'gafas-con-formula'}
       >
-        <ProductCard
-          product={product}
-          featured
-          catalogUrl={getProductCategory(product.categoryId).href}
-        />
+        <ProductCard product={product} compact showCategory={false} />
       </div>
     ))}
   </div>
@@ -115,7 +111,7 @@ const categoryMenu = [
   const featuredRoot = document.querySelector<HTMLElement>('[data-featured-products]');
 
   if (featuredRoot) {
-    const categoryButtons = Array.from(featuredRoot.querySelectorAll<HTMLButtonElement>('[data-category]'));
+    const categoryButtons = Array.from(featuredRoot.querySelectorAll<HTMLButtonElement>('button[data-category]'));
     const productCards = Array.from(featuredRoot.querySelectorAll<HTMLElement>('.featured-card'));
     const emptyState = featuredRoot.querySelector<HTMLElement>('.featured-empty');
     const section = featuredRoot.closest<HTMLElement>('.product-section');
@@ -125,7 +121,7 @@ const categoryMenu = [
 
     featuredRoot.addEventListener('click', (event) => {
       if (!(event.target instanceof Element)) return;
-      const selectedButton = event.target.closest<HTMLButtonElement>('[data-category]');
+      const selectedButton = event.target.closest<HTMLButtonElement>('button[data-category]');
       if (!selectedButton || !featuredRoot.contains(selectedButton)) return;
 
       const selectedCategory = selectedButton.dataset.category;
