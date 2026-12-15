@@ -60,6 +60,43 @@
   transform: rotate(-12deg);
   border-block-start-color: var(--scene-rim);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-grain {
+    inset: -1rem;
+    animation: scene-grain-drift 27s ease-in-out infinite alternate;
+  }
+  .scene-orbit { animation: scene-orbit-drift 22s ease-in-out infinite alternate; }
+  .scene-glints { position: absolute; inset: 0; }
+  .scene-glints::before, .scene-glints::after {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: .4rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--scene-rim);
+    box-shadow: 0 0 .8rem .15rem var(--glow);
+    content: '';
+    offset-path: ellipse(49.8% 49.7% at 50% 50%);
+    animation: scene-glint-travel 24s linear infinite;
+  }
+  .scene-glints::after {
+    width: .25rem;
+    opacity: .65;
+    offset-path: ellipse(43% 40% at 52% 53%);
+    animation: scene-glint-travel 36s -17s linear infinite reverse;
+  }
+}
+@keyframes scene-orbit-drift {
+  from { transform: translate3d(-1%, 0, 0) rotate(-29deg); }
+  to { transform: translate3d(1%, -2%, 0) rotate(-17deg); }
+}
+@keyframes scene-grain-drift {
+  from { transform: translate3d(-.3rem, .2rem, 0); }
+  to { transform: translate3d(.5rem, -.55rem, 0); }
+}
+@keyframes scene-glint-travel {
+  to { offset-distance: 100%; }
+}
 .glasses-fallback, .floating-glasses { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .floating-glasses { pointer-events: auto; }
 .glasses-fallback { object-fit: contain; }
