@@ -13,6 +13,7 @@ const team = [
   { title: 'Te escuchamos', copy: 'Queremos entender cómo ves en los momentos que más importan en tu día.', photo: '/images/home/collection-bobby-lovejoy.jpg' },
   { title: 'Te orientamos', copy: 'Resolvemos tus preguntas y te explicamos las opciones para tu salud visual.', photo: '/images/nosotros/portrait-sachdeva.webp' },
   { title: 'Te acompañamos', copy: 'Te damos tiempo para probar tus monturas y elegir con tranquilidad.', photo: '/images/nosotros/portrait-morais.webp' },
+  { title: 'Seguimos contigo', copy: 'Si tienes dudas al usar tus lentes nuevos, cuéntanos cómo te sientes con ellos.', photo: '/images/nosotros/portrait-buehner.webp' },
 ];
 ---
 <Layout title="Nosotros | Óptica Montoya" description="Conoce Óptica Montoya en Pereira y nuestra forma de acompañarte en el cuidado de tu salud visual.">
@@ -88,7 +89,7 @@ const team = [
   .team-grid {
     --team-gap: clamp(.55rem, 1.2vw, .95rem);
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--team-gap);
     margin-top: 1.5rem;
   }
@@ -100,6 +101,7 @@ const team = [
     background: var(--care);
   }
   .team-card:nth-child(2) img { object-position: 50% 32%; }
+  .team-card:nth-child(4) img { object-position: 72% 40%; }
   .team-panel {
     flex: 1;
     display: grid;
@@ -111,8 +113,9 @@ const team = [
   }
   .team-panel p:not(.overline) { margin-top: .6rem; font-size: clamp(1rem, 1.25vw, 1.13rem); }
   .team p.team-note { margin-top: .7rem; font-size: .9rem; }
-  @media (min-width: 761px) {
-    .team-card:nth-child(2) img { order: 1; }
+  @media (min-width: 960px) {
+    .team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .team-card:nth-child(even) img { order: 1; }
   }
   h3 { color: var(--ink); font-size: clamp(1.35rem, 2.3vw, 2rem); margin: 0; }
   .chapter { margin-top: clamp(2rem, 6vw, 6rem); }
