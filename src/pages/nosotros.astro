@@ -1,6 +1,105 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
+
+const chapters = [
+  {
+    label: 'Nuestra historia',
+    title: 'Los primeros pasos',
+    text: 'Historia pendiente de confirmar. Aquí contaremos quiénes fundaron Óptica Montoya, cuándo abrió sus puertas y cómo fueron sus primeros años.',
+    image: '/images/catalog/glasses-paper.jpg',
+    photo: 'Archivo histórico',
+  },
+  {
+    label: 'Nuestra evolución',
+    title: 'Lo que ha cambiado',
+    text: 'Hitos pendientes de confirmar. Queremos mostrar cómo han cambiado los espacios de atención y qué novedades han llegado a la óptica.',
+    image: '/images/catalog/glasses-case.jpg',
+    photo: 'Evolución de la óptica',
+  },
+  {
+    label: 'Nuestro equipo',
+    title: 'La gente detrás de cada consulta',
+    text: '¿Pasas el día frente a una pantalla o conduces de noche? Contarnos cuándo notas dificultades para ver nos ayuda a entender qué necesitas.',
+    image: '/images/home/collection-bobby-lovejoy.jpg',
+    photo: 'Equipo',
+  },
+];
 ---
-<Layout title="Nosotros | Óptica Montoya" description="Conoce el enfoque de atención de Óptica Montoya.">
-  <section class="wrap page-heading"><p class="overline">Nosotros</p><h1>Atención que empieza por escucharte.</h1><p>En Óptica Montoya te orientamos para que puedas conversar sobre tu visión, tu rutina y las opciones de lentes o monturas que buscas.</p><a class="primary" href="/contacto">Visítanos en Pereira ↗</a></section>
+<Layout title="Nosotros | Óptica Montoya" description="Conoce Óptica Montoya en Pereira y nuestra forma de acompañarte en el cuidado de tu salud visual.">
+  <div class="about wrap">
+    <section class="intro">
+      <div>
+        <p class="overline">Óptica Montoya · Pereira</p>
+        <h1>Mucho más que una óptica.</h1>
+        <p>Cuidar tu salud visual empieza por escucharte. Cuéntanos cómo ves al leer, trabajar o salir a la calle para que podamos orientarte al elegir tus lentes.</p>
+      </div>
+      <figure>
+        <img src="/images/services/eye-exam.webp" alt="" fetchpriority="high" />
+        <figcaption>Imagen provisional · Sede de Pereira</figcaption>
+      </figure>
+    </section>
+    {chapters.map(({ label, title, text, image, photo }) => (
+      <section class="chapter">
+        <div>
+          <p class="overline">{label}</p>
+          <h2>{title}</h2>
+          <p>{text}</p>
+          {photo === 'Equipo' && <small>Nombres, funciones y credenciales por confirmar.</small>}
+        </div>
+        <figure>
+          <img src={image} alt="" loading="lazy" />
+          <figcaption>Imagen provisional · {photo}</figcaption>
+        </figure>
+      </section>
+    ))}
+  </div>
 </Layout>
+
+<style>
+  .about { padding-block: clamp(2rem, 5vw, 5rem) clamp(4rem, 9vw, 9rem); }
+  section {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 7vw, 7rem);
+  }
+  .intro { grid-template-columns:  .9fr 1.1fr; }
+  .chapter { margin-top: clamp(4rem, 10vw, 9rem); }
+  .chapter:nth-child(even) figure { order: -1; }
+  p:not(.overline) { max-width: 42ch; font-size: clamp(1.06rem, 1.5vw, 1.28rem); margin: 1.4rem 0 0; }
+  small { display: block; margin-top: 1rem; color: var(--muted); }
+  figure { position: relative; margin: 0; border-radius: 1.6rem; overflow: hidden; background: var(--care); }
+  img { width: 100%; aspect-ratio: 5/4; object-fit: cover; }
+  .intro img { aspect-ratio: 1; }
+  figcaption {
+    position: absolute;
+    inset: auto auto 1rem 1rem;
+    max-width: calc(100% - 2rem);
+    padding: .4rem .8rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .8rem;
+  }
+  @media (max-width: 760px) {
+    section, .intro { grid-template-columns: 1fr; gap: 1.5rem; }
+    .chapter:nth-child(even) figure { order: 0; }
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(1rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .intro { animation: enter .6s ease-out; }
+    @supports (animation-timeline: view()) {
+      .chapter {
+        animation: enter linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+    @media (hover: hover) {
+      .chapter img { transition: transform .6s ease; }
+      .chapter figure:hover img { transform: scale(1.035); }
+    }
+  }
+</style>
