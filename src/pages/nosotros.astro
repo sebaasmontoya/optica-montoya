@@ -1,6 +1,111 @@
 ---
+import Journey from '../components/nosotros/Journey.astro';
+import Values from '../components/nosotros/Values.astro';
 import Layout from '../layouts/BaseLayout.astro';
+
+const history = {
+  title: 'Los primeros pasos',
+  text: 'Historia pendiente de confirmar. Aquí contaremos quiénes fundaron Óptica Montoya, cuándo abrió sus puertas y cómo fueron sus primeros años.',
+  image: '/images/catalog/glasses-paper.jpg',
+};
+
+const team = [
+  { title: 'Te escuchamos', copy: 'Queremos entender cómo ves en los momentos que más importan en tu día.', photo: '/images/home/collection-bobby-lovejoy.jpg' },
+  { title: 'Te orientamos', copy: 'Resolvemos tus preguntas y te explicamos las opciones para tu salud visual.', photo: '/images/services/eye-exam.webp' },
+  { title: 'Te acompañamos', copy: 'Te damos tiempo para probar tus monturas y elegir con tranquilidad.', photo: '/images/home/hero-hassaan-here.jpg' },
+];
 ---
-<Layout title="Nosotros | Óptica Montoya" description="Conoce el enfoque de atención de Óptica Montoya.">
-  <section class="wrap page-heading"><p class="overline">Nosotros</p><h1>Atención que empieza por escucharte.</h1><p>En Óptica Montoya te orientamos para que puedas conversar sobre tu visión, tu rutina y las opciones de lentes o monturas que buscas.</p><a class="primary" href="/contacto">Visítanos en Pereira ↗</a></section>
+<Layout title="Nosotros | Óptica Montoya" description="Conoce Óptica Montoya en Pereira y nuestra forma de acompañarte en el cuidado de tu salud visual.">
+  <section class="intro" aria-labelledby="about-title">
+    <div class="wrap intro-heading">
+      <p class="overline">Conoce nuestra esencia</p>
+      <h1 id="about-title">Mucho más que una óptica</h1>
+      <figure class="intro-photo">
+        <img src="/images/services/eye-exam.webp" alt="" fetchpriority="high" />
+        <figcaption>Imagen de referencia · Foto de la sede pendiente</figcaption>
+      </figure>
+    </div>
+  </section>
+  <Journey />
+  <section class="about wrap" aria-labelledby="history-title">
+    <h2 id="history-title">Nuestra historia</h2>
+    <article class="chapter">
+      <div><h3>{history.title}</h3><p>{history.text}</p></div>
+      <figure>
+        <img src={history.image} alt="" loading="lazy" />
+        <figcaption>Imagen de referencia · Foto histórica pendiente</figcaption>
+      </figure>
+    </article>
+  </section>
+  <section class="team wrap" aria-labelledby="team-title">
+    <h2 id="team-title">Nuestro equipo</h2>
+    <div class="team-grid">
+      {team.map(({ title, copy, photo }, index) => (
+        <article class="team-card">
+          {index !== 1 && <img src={photo} alt="" loading="lazy" />}
+          <div><h3>{title}</h3><p>{copy}</p></div>
+          {index === 1 && <img src={photo} alt="" loading="lazy" />}
+        </article>
+      ))}
+    </div>
+  </section>
+  <Values />
 </Layout>
+
+<style>
+  .about { padding-block: clamp(2rem, 5vw, 5rem) clamp(4rem, 9vw, 9rem); }
+  .chapter {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 7vw, 7rem);
+  }
+  .intro { text-align: center; padding-block-start: clamp(3rem, 7vw, 7rem); }
+  .intro-heading { display: grid; justify-items: center; text-align: center; }
+  .intro-heading h1, .intro-heading .overline { width: 100%; max-width: none; text-align: center; }
+  figure.intro-photo { width: 100%; margin: clamp(2rem, 5vw, 4rem) 0 0; }
+  .team { padding-block: 0 clamp(3rem, 8vw, 7rem); }
+  .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); margin-top: 2rem; }
+  .team-card { display: grid; grid-template-rows: 1fr 1fr; align-content: stretch; border-radius: 1.3rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+  .team-card img { display: block; height: 100%; min-height: 0; aspect-ratio: 4 / 3; }
+  .team-card > div { padding: clamp(1rem, 2.5vw, 2rem); align-self: center; }
+  .team-card p:not(.overline) { margin-top: .6rem; }
+  h3 { color: var(--ink); font-size: clamp(1.35rem, 2.3vw, 2rem); margin: 0; }
+  .chapter { margin-top: clamp(2rem, 6vw, 6rem); }
+  .chapter:nth-child(even) figure { order: -1; }
+  p:not(.overline) { max-width: 42ch; font-size: clamp(1.06rem, 1.5vw, 1.28rem); margin: 1.4rem 0 0; }
+  figure { position: relative; margin: 0; border-radius: 1.6rem; overflow: hidden; background: var(--care); }
+  img { width: 100%; aspect-ratio: 5/4; object-fit: cover; }
+  .intro img { aspect-ratio: 2.45; min-height: 240px; max-height: 68svh; }
+  figcaption {
+    position: absolute;
+    inset: auto auto 1rem 1rem;
+    max-width: calc(100% - 2rem);
+    padding: .4rem .8rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .8rem;
+  }
+  @media (max-width: 760px) {
+    .chapter, .team-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .chapter:nth-child(even) figure { order: 0; }
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(1rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .intro { animation: enter .6s ease-out; }
+    @supports (animation-timeline: view()) {
+      .chapter {
+        animation: enter linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+      }
+    }
+    @media (hover: hover) {
+      .chapter img { transition: transform .6s ease; }
+      .chapter figure:hover img { transform: scale(1.035); }
+    }
+  }
+</style>
