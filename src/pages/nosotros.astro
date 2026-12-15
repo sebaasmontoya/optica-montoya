@@ -35,7 +35,7 @@ const chapters = [
       </div>
       <figure>
         <img src="/images/services/eye-exam.webp" alt="" fetchpriority="high" />
-        <figcaption>Imagen provisional · Sede de Pereira</figcaption>
+        <figcaption>Imagen provisional · Foto de la sede pendiente</figcaption>
       </figure>
     </section>
     {chapters.map(({ label, title, text, image, photo }) => (
@@ -48,7 +48,7 @@ const chapters = [
         </div>
         <figure>
           <img src={image} alt="" loading="lazy" />
-          <figcaption>Imagen provisional · {photo}</figcaption>
+          <figcaption>Foto pendiente · {photo}</figcaption>
         </figure>
       </section>
     ))}
