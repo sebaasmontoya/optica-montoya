@@ -1,7 +1,6 @@
 ---
 import Journey from '../components/nosotros/Journey.astro';
 import Values from '../components/nosotros/Values.astro';
-import Facilities from '../components/nosotros/Facilities.astro';
 import Layout from '../layouts/BaseLayout.astro';
 
 const chapters = [
@@ -19,64 +18,82 @@ const chapters = [
     image: '/images/catalog/glasses-case.jpg',
     photo: 'Evolución de la óptica',
   },
-  {
-    label: 'Nuestro equipo',
-    title: 'La gente detrás de cada consulta',
-    text: '¿Pasas el día frente a una pantalla o conduces de noche? Contarnos cuándo notas dificultades para ver nos ayuda a entender qué necesitas.',
-    image: '/images/home/collection-bobby-lovejoy.jpg',
-    photo: 'Equipo',
-  },
+];
+
+const team = [
+  { title: 'Te escuchamos', copy: 'Queremos entender cómo ves en los momentos que más importan en tu día.', photo: '/images/home/collection-bobby-lovejoy.jpg' },
+  { title: 'Te orientamos', copy: 'Resolvemos tus preguntas y te explicamos las opciones para tu salud visual.', photo: '/images/services/eye-exam.webp' },
+  { title: 'Te acompañamos', copy: 'Te damos tiempo para probar tus monturas y elegir con tranquilidad.', photo: '/images/catalog/glasses-case.jpg' },
 ];
 ---
 <Layout title="Nosotros | Óptica Montoya" description="Conoce Óptica Montoya en Pereira y nuestra forma de acompañarte en el cuidado de tu salud visual.">
-  <div class="about wrap">
-    <section class="intro">
-      <div>
-        <p class="overline">Óptica Montoya · Pereira</p>
-        <h1>Mucho más que una óptica.</h1>
-        <p>Cuidar tu salud visual empieza por escucharte. Cuéntanos cómo ves al leer, trabajar o salir a la calle para que podamos orientarte al elegir tus lentes.</p>
-      </div>
-      <figure>
-        <img src="/images/services/eye-exam.webp" alt="" fetchpriority="high" />
-        <figcaption>Imagen provisional · Foto de la sede pendiente</figcaption>
-      </figure>
-    </section>
+  <section class="intro" aria-labelledby="about-title">
+    <div class="wrap">
+      <p class="overline">Conoce nuestra esencia</p>
+      <h1 id="about-title">Mucho más que una óptica</h1>
+    </div>
+    <figure>
+      <img src="/images/services/eye-exam.webp" alt="" fetchpriority="high" />
+      <figcaption>Imagen de referencia · Foto de la sede pendiente</figcaption>
+    </figure>
+  </section>
+  <Journey />
+  <section class="about wrap" aria-labelledby="history-title">
+    <h2 id="history-title">Nuestra historia</h2>
     {chapters.map(({ label, title, text, image, photo }) => (
-      <section class="chapter">
+      <article class="chapter">
         <div>
-          <p class="overline">{label}</p>
-          <h2>{title}</h2>
+          {label !== 'Nuestra historia' && <p class="overline">{label}</p>}
+          <h3>{title}</h3>
           <p>{text}</p>
-          {photo === 'Equipo' && <small>Nombres, funciones y credenciales por confirmar.</small>}
         </div>
         <figure>
           <img src={image} alt="" loading="lazy" />
           <figcaption>Foto pendiente · {photo}</figcaption>
         </figure>
-      </section>
+      </article>
     ))}
-  </div>
-  <Journey />
+  </section>
+  <section class="team wrap" aria-labelledby="team-title">
+    <h2 id="team-title">Nuestro equipo</h2>
+    <p class="team-note">Imágenes de referencia · Fotografías del equipo pendientes.</p>
+    <div class="team-grid">
+      {team.map(({ title, copy, photo }) => (
+        <article class="team-card">
+          <img src={photo} alt="" loading="lazy" />
+          <div><h3>{title}</h3><p>{copy}</p></div>
+        </article>
+      ))}
+    </div>
+  </section>
   <Values />
-  <Facilities />
 </Layout>
 
 <style>
   .about { padding-block: clamp(2rem, 5vw, 5rem) clamp(4rem, 9vw, 9rem); }
-  section {
+  .chapter {
     display: grid;
     align-items: center;
     grid-template-columns: 1fr 1fr;
     gap: clamp(2rem, 7vw, 7rem);
   }
-  .intro { grid-template-columns:  .9fr 1.1fr; }
-  .chapter { margin-top: clamp(4rem, 10vw, 9rem); }
+  .intro { text-align: center; padding-block-start: clamp(3rem, 7vw, 7rem); }
+  .intro figure { border-radius: 0; margin-block-start: clamp(2rem, 5vw, 4rem); }
+  .team { padding-block: 0 clamp(3rem, 8vw, 7rem); }
+  .team-note { color: var(--muted); }
+  .team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); margin-top: 2rem; }
+  .team-card { display: grid; grid-template-rows: 1fr 1fr; align-content: stretch; border-radius: 1.3rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+  .team-card img { height: 100%; min-height: 0; }
+  .team-card > div { padding: clamp(1rem, 2.5vw, 2rem); align-self: center; }
+  .team-card:nth-child(2) img { order: 1; }
+  .team-card p:not(.overline) { margin-top: .6rem; }
+  h3 { color: var(--ink); font-size: clamp(1.35rem, 2.3vw, 2rem); margin: 0; }
+  .chapter { margin-top: clamp(2rem, 6vw, 6rem); }
   .chapter:nth-child(even) figure { order: -1; }
   p:not(.overline) { max-width: 42ch; font-size: clamp(1.06rem, 1.5vw, 1.28rem); margin: 1.4rem 0 0; }
-  small { display: block; margin-top: 1rem; color: var(--muted); }
   figure { position: relative; margin: 0; border-radius: 1.6rem; overflow: hidden; background: var(--care); }
   img { width: 100%; aspect-ratio: 5/4; object-fit: cover; }
-  .intro img { aspect-ratio: 1; }
+  .intro img { aspect-ratio: 2.45; min-height: 240px; max-height: 68svh; }
   figcaption {
     position: absolute;
     inset: auto auto 1rem 1rem;
@@ -88,7 +105,7 @@ const chapters = [
     font-size: .8rem;
   }
   @media (max-width: 760px) {
-    section, .intro { grid-template-columns: 1fr; gap: 1.5rem; }
+    .chapter, .team-grid { grid-template-columns: 1fr; gap: 1.5rem; }
     .chapter:nth-child(even) figure { order: 0; }
   }
   @keyframes enter {
