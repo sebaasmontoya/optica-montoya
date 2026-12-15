@@ -11,6 +11,12 @@ const logos: [name: string, file: string, width: number][] = [
   ['Davivienda', 'davivienda.webp', 52],
   ['DaviPlata', 'daviplata.webp', 32],
 ];
+const darkArtwork: Record<string, number> = {
+  'ray-ban.webp': 68,
+  'sistecredito.webp': 112,
+  'davivienda.webp': 56,
+  'daviplata.webp': 80,
+};
 ---
 <section class="wrap brand-carousel" aria-label="Marcas y servicios" data-brand-carousel>
   <div class="brand-heading">
@@ -23,8 +29,9 @@ const logos: [name: string, file: string, width: number][] = [
       {[false, true].map((duplicate) => (
         <ul class="brand-group" data-duplicate={duplicate ? '' : undefined} aria-hidden={duplicate ? 'true' : undefined}>
           {logos.map(([name, file, width]) => (
-            <li><button type="button" data-logo={file} tabindex={duplicate ? -1 : undefined} aria-pressed="false">
-              <img src={`/images/logos/${file}`} alt={name} width={width} height="35" decoding="async" />
+            <li><button type="button" data-logo={file} tabindex={duplicate ? -1 : undefined} aria-label={name} aria-pressed="false">
+              <img class:list={{ 'brand-image-light': file in darkArtwork }} src={`/images/logos/${file}`} alt="" width={width} height="35" decoding="async" />
+              {file in darkArtwork && <img class="brand-image-dark" src={`/images/home/brands/${file}`} alt="" width={darkArtwork[file]} height="35" decoding="async" />}
             </button></li>
           ))}
         </ul>
@@ -65,6 +72,8 @@ const logos: [name: string, file: string, width: number][] = [
   :global([data-theme='dark']) .brand-group button:is(:hover,:focus-visible,[aria-pressed='true']) img {
     filter: drop-shadow(0 0 .85px #edf7fc);
   }
+  .brand-group .brand-image-dark, :global([data-theme='dark']) .brand-group .brand-image-light { display: none; }
+  :global([data-theme='dark']) .brand-group .brand-image-dark { display: block; }
   :global([data-theme='dark']) .brand-group button[data-logo='bancolombia.svg']:is(:hover,:focus-visible,[aria-pressed='true']) img {
     filter: invert(1);
   }
