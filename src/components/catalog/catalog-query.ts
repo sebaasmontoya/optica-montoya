@@ -1,13 +1,14 @@
 import type { Product, ProductCategoryId } from '../../data/products';
 
-const baseFields = [['promocion', 'Promociones'], ['marca', 'Marca']] as const;
+const baseFields = [['promocion', 'Promoción'], ['genero', 'Género'], ['marca', 'Marca']] as const;
 const frameColor = ['color', 'Color'] as const;
+const frameFields = [...baseFields, frameColor] as const;
 const kidsGenderOrder = ['Niño', 'Niña', 'Unisex'];
 const categoryFields: Record<ProductCategoryId, ReadonlyArray<readonly [string, string]>> = {
-  'gafas-con-formula': [...baseFields, frameColor],
-  'gafas-de-sol': [...baseFields, frameColor, ['color-lente', 'Color de lente']],
+  'gafas-con-formula': frameFields,
+  'gafas-de-sol': [...frameFields, ['color-lente', 'Color de lente']],
   'lentes-de-contacto': baseFields,
-  'gafas-kids': [...baseFields, frameColor, ['genero', 'Género']],
+  'gafas-kids': frameFields,
 };
 
 export const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
@@ -28,7 +29,7 @@ export function catalogFields(category: ProductCategoryId, products: Product[]) 
         else options.set(id, {id, label: value, count: 1});
       }
     }
-    const ordered = key === 'genero'
+    const ordered = category === 'gafas-kids' && key === 'genero'
       ? kidsGenderOrder.flatMap(label => options.get(optionId(label)) ?? [])
       : [...options.values()].sort((a, b) => a.label.localeCompare(b.label, 'es'));
     return { key, label, options: ordered };
