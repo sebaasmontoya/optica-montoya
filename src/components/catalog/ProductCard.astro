@@ -7,12 +7,14 @@ import './catalog.css';
 interface Props {
   product: Product;
   featured?: boolean;
+  /** Render the catalog grid card as one link to the product detail. */
+  compact?: boolean;
   showCategory?: boolean;
   /** URL to return to after opening product details. */
   catalogUrl?: string;
 }
 
-const { product, featured = false, showCategory = true, catalogUrl } = Astro.props;
+const { product, featured = false, compact = false, showCategory = true, catalogUrl } = Astro.props;
 const category = getProductCategory(product.categoryId);
 const returnTo = catalogUrl ?? category.href;
 const detailHref = '/catalogo/' + encodeURIComponent(product.slug) + '?returnTo=' + encodeURIComponent(returnTo);
@@ -27,16 +29,18 @@ const colors = [...new Set(variants.flatMap(variant => variant.attributes?.color
 const isFramePrice = product.priceScope === 'frame' || product.categoryId === 'gafas-con-formula' || product.categoryId === 'gafas-kids';
 const reference = product.reference ?? product.sku;
 const hasSelection = Boolean(product.requestOptions?.length || product.variants?.length);
-const canQuickAdd = featured && !hasSelection && product.available !== false;
+const canQuickAdd = !compact && featured && !hasSelection && product.available !== false;
+const Card = compact ? 'a' : 'article';
+const Media = compact ? 'div' : 'a';
 ---
 
-<article class:list={['product-card', featured && 'product-card--featured']} data-featured-card={canQuickAdd ? '' : undefined}>
-  <a class:list={['product-card__media', product.categoryId === 'lentes-de-contacto' && 'product-card__media--contain', secondaryImage && 'product-card__media--alternate']} href={detailHref} aria-label={'Ver detalles de ' + product.name}>
+<Card class:list={['product-card', featured && 'product-card--featured', compact && 'product-card--compact']} href={compact ? detailHref : undefined} data-featured-card={canQuickAdd ? '' : undefined}>
+  <Media class:list={['product-card__media', product.categoryId === 'lentes-de-contacto' && 'product-card__media--contain', secondaryImage && 'product-card__media--alternate']} href={compact ? undefined : detailHref} aria-label={compact ? undefined : 'Ver detalles de ' + product.name}>
     <img src={primaryImage.src} alt={primaryImage.alt} loading="lazy" decoding="async" />
     {secondaryImage && <img class="product-card__alternate" src={secondaryImage.src} alt="" loading="lazy" decoding="async" />}
     {product.provisional && <span class="product-card__image-label">Imagen de referencia</span>}
     {product.promoted && <span class="product-card__promotion">{demoPrice ? 'Promoción de muestra' : 'En promoción'}</span>}
-  </a>
+  </Media>
   <div class="product-card__body">
     {reference && <p class="product-card__reference">Referencia {reference}</p>}
     {showCategory && <p class="product-card__category">{category.title}</p>}
@@ -52,21 +56,22 @@ const canQuickAdd = featured && !hasSelection && product.available !== false;
         {typeof displayPrice === 'number'
           ? <strong class="product-card__price">{pricePrefix}{currency.format(displayPrice)}</strong>
           : <strong class="product-card__price">Precio por confirmar</strong>}
-        {demoPrice && <small>Precio de muestra</small>}
-        {isFramePrice && typeof displayPrice === 'number' && <small>Solo montura</small>}
+        {!compact && demoPrice && <small>Precio de muestra</small>}
+        {!compact && isFramePrice && typeof displayPrice === 'number' && <small>Solo montura</small>}
         {product.priceUnit && typeof displayPrice === 'number' && <small>{product.priceUnit}</small>}
       </div>
-      {canQuickAdd
+      {!compact && (canQuickAdd
         ? <button class="product-card__quick-add" type="button" data-quick-add={product.id} aria-label={'Añadir al carrito: ' + product.name}>Añadir al carrito</button>
-        : <a class="product-card__link" href={detailHref}>{hasSelection ? 'Ver opciones' : 'Ver detalles'} <span aria-hidden="true">↗</span></a>}
+        : <a class="product-card__link" href={detailHref}>{hasSelection ? 'Ver opciones' : 'Ver detalles'} <span aria-hidden="true">↗</span></a>)}
     </div>
     {canQuickAdd && <p class="product-card__status" role="status" aria-live="polite"></p>}
   </div>
-</article>
+</Card>
 
 <style>
   .product-card__media--alternate .product-card__alternate { position: absolute; inset: 0; background: var(--product-mat); opacity: 0; transition: opacity .24s ease; }
-  .product-card__media--alternate:focus-visible .product-card__alternate { opacity: 1; }
+  .product-card__media--alternate:focus-visible .product-card__alternate,
+  .product-card--compact:focus-visible .product-card__alternate { opacity: 1; }
   @media (hover: hover) { .product-card__media--alternate:hover .product-card__alternate { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .product-card__media--alternate .product-card__alternate { transition: none; } }
   .product-card__colors { margin: .35rem 0; color: var(--muted); font-size: .82rem; }
