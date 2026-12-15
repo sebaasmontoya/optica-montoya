@@ -42,7 +42,7 @@ const route = 'M150 129 C300 24 400 275 614 107';
   @keyframes arrive { to { stroke: var(--blue-400); stroke-width: 9; } }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (min-height: 650px) {
-      section { height: 190svh; view-timeline: --journey; }
+      section { height: 190svh; view-timeline-inset: 0; view-timeline-name: --journey; }
       .stage { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding: 5rem 0 1rem; }
       .trace, .arrival {
         animation: draw linear both;
