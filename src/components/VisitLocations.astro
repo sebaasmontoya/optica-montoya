@@ -1,34 +1,16 @@
 ---
 import { business } from '../data/contact';
 
-const directions = new URL('https://www.google.com/maps/dir/');
-directions.search = new URLSearchParams({
-  api: '1', destination: business.address + ', ' + business.city + ', Colombia',
-}).toString();
-const locations = [
-  {
-    name: 'Pereira',
-    city: business.city,
-    address: business.address,
-    hours: business.hours,
-    directions: directions.href,
-    demo: false,
-    position: { lat: 4.8160405, lng: -75.6965018 },
-    markerLabel: 'Óptica Montoya · Pereira',
-    zoom: 18,
-  },
-  {
-    name: 'Cartago',
-    city: 'Cartago, Valle del Cauca',
-    address: 'Avenida de la Óptica #00-00',
-    hours: ['Lunes a viernes · 9:00 a. m. a 6:00 p. m.', 'Sábado · 9:00 a. m. a 1:00 p. m.'],
-    directions: undefined,
-    demo: true,
-    position: { lat: 4.7454, lng: -75.91247 },
-    markerLabel: 'Cartago · referencia de la ciudad, sede por confirmar',
-    zoom: 13,
-  },
-];
+import { locations } from '../data/locations';
+
+interface Props {
+  id: string;
+  showWhatsApp?: boolean;
+}
+const { id, showWhatsApp = false } = Astro.props;
+const greeting = encodeURIComponent('Hola, Óptica Montoya. Quisiera consultar sobre la sede de Pereira.');
+const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=${greeting}`;
+
 ---
 
 <div class="visit-layout" data-visit-locations data-key={import.meta.env.PUBLIC_GOOGLE_MAPS_API_KEY?.trim()}>
@@ -41,7 +23,7 @@ const locations = [
           <button
             type="button"
             aria-pressed={index === 0}
-            aria-controls="visit-map"
+            aria-controls={id + '-details'}
             data-location={JSON.stringify({ position: location.position, label: location.markerLabel, zoom: location.zoom })}
           >{location.name}</button>
         </h3>
@@ -51,12 +33,28 @@ const locations = [
           {location.hours.map((hour) => <li>{hour}</li>)}
         </ul>
         {location.directions && <a class="visit-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
+        {showWhatsApp && !location.demo && (whatsapp
+          ? <a class="visit-directions" href={whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>
+          : <p class="visit-demo">WhatsApp por confirmar</p>)}
       </article>
     ))}
   </div>
   <div class="visit-map-panel">
-    <div class="visit-map" id="visit-map" role="region" aria-label="Mapa de sedes"></div>
+    <div class="visit-map" id={id} role="region" aria-label="Mapa de sedes"></div>
     <p class="visit-map-placeholder" data-map-placeholder>Mapa interactivo no disponible. Usa «Cómo llegar» para la sede de Pereira.</p>
+    <section class="visit-details" id={id + '-details'} aria-label="Detalles de la sede" hidden>
+      <button class="visit-close" type="button" aria-label="Cerrar detalles de la sede" data-close-details>×</button>
+      {locations.map((location, index) => (
+        <div class="visit-place" data-place={index} hidden>
+          <h4>{location.name}</h4>
+          {location.demo && <p class="visit-demo">Sede ficticia · datos de demostración</p>}
+          <p>{location.address}<br />{location.city}</p>
+          <p class="visit-hours-label">Horarios de atención</p>
+          <ul>{location.hours.map((hour) => <li>{hour}</li>)}</ul>
+          {location.directions && <a class="visit-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
+        </div>
+      ))}
+    </section>
     <p class="visit-map-caption" data-map-caption role="status" hidden></p>
   </div>
 </div>
@@ -80,12 +78,44 @@ const locations = [
   .visit-card h3 button, .visit-map-panel { display: none; }
   .visit-demo { font-size: .8rem; font-weight: 700; }
   .visit-directions { position: relative; z-index: 1; width: fit-content; color: var(--accent); font-weight: 700; }
-  .visit-map-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--care); }
+  .visit-map-panel { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--care); }
   .visit-map { min-width: 0; min-height: 24rem; }
   .visit-map-panel:not([data-map-ready]) .visit-map { display: none; }
   .visit-map-panel [hidden] { display: none; }
   .visit-map-placeholder { align-self: center; justify-self: center; max-width: 27ch; padding: 1rem; text-align: center; }
   .visit-map-caption { margin: 0; padding: .75rem 1rem; font-size: .85rem; background: var(--surface); }
+
+  .visit-details {
+    position: absolute;
+    z-index: 1;
+    inset: .85rem auto auto .85rem;
+    width: min(43%, 17rem);
+    max-height: calc(100% - 4.25rem);
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    background: var(--surface);
+    box-shadow: 0 .6rem 1.8rem color-mix(in oklab, var(--blue-900) 22%, transparent);
+  }
+  .visit-place { display: grid; gap: .55rem; }
+  .visit-place h4, .visit-place p, .visit-place ul { margin: 0; }
+  .visit-place h4 { padding-right: 2.2rem; color: var(--ink); font-size: 1.2rem; }
+  .visit-place p, .visit-place ul { font-size: .85rem; }
+  .visit-place ul { margin: 0; padding: 0; list-style: none; color: var(--muted); }
+  .visit-hours-label { font-weight: 700; }
+  .visit-close {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--care);
+    color: var(--ink);
+    font-size: 1.2rem;
+  }
 
   @media (min-width: 900px) {
     .visit-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
@@ -113,7 +143,8 @@ const locations = [
     setZoom(zoom: number): void;
     data: {
       add(feature: { geometry: Location['position'] }): { setGeometry(position: Location['position']): void };
-      setStyle(style: { title: string }): void;
+      setStyle(style: { title: string; clickable: boolean }): void;
+      addListener(event: 'click', handler: () => void): void;
     };
   };
   type MapsWindow = Window & {
@@ -130,10 +161,13 @@ const locations = [
   const placeholder = panel?.querySelector<HTMLElement>('[data-map-placeholder]');
   const caption = panel?.querySelector<HTMLElement>('[data-map-caption]');
   const buttons = root?.querySelectorAll<HTMLButtonElement>('button[data-location]');
+  const details = panel?.querySelector<HTMLElement>('.visit-details');
+  const close = details?.querySelector<HTMLButtonElement>('[data-close-details]');
+  const places = details?.querySelectorAll<HTMLElement>('[data-place]');
   const desktop = matchMedia('(min-width: 900px)');
   const key = root?.dataset.key;
 
-  if (root && panel && mapElement && placeholder && caption && buttons?.length && key) {
+  if (root && panel && mapElement && placeholder && caption && buttons?.length && details && close && places && key) {
     const host = window as MapsWindow;
     let started = false;
     let failed = false;
@@ -145,6 +179,7 @@ const locations = [
       placeholder.textContent = 'Mapa interactivo no disponible. Usa «Cómo llegar» para la sede de Pereira.';
       placeholder.hidden = false;
       caption.hidden = true;
+      details.hidden = true;
     };
 
     const loadMap = () => {
@@ -175,18 +210,35 @@ const locations = [
               center: first.position, zoom: first.zoom, streetViewControl: false, mapTypeControl: false, gestureHandling: 'cooperative',
             });
             const marker = map.data.add({ geometry: first.position });
-            const select = (button: HTMLButtonElement) => {
+            let selected = buttons[0];
+            const hideDetails = () => {
+              details.hidden = true;
+              selected.focus({ preventScroll: true });
+            };
+            const select = (button: HTMLButtonElement, open = true) => {
               if (failed) return;
+              selected = button;
               const location = JSON.parse(button.dataset.location ?? '') as Location;
               marker.setGeometry(location.position);
-              map.data.setStyle({ title: location.label });
+              map.data.setStyle({ title: location.label, clickable: true });
               map.panTo(location.position);
               map.setZoom(location.zoom);
-              for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+              buttons.forEach((item, index) => {
+                const active = item === button;
+                item.setAttribute('aria-pressed', String(active));
+                places[index].hidden = !active;
+              });
               caption.textContent = location.label;
+              details.hidden = !open;
+              if (open) close.focus({ preventScroll: true });
             };
+            close.addEventListener('click', hideDetails);
+            root.addEventListener('keydown', (event) => {
+              if (event.key === 'Escape' && !details.hidden) hideDetails();
+            });
             for (const button of buttons) button.addEventListener('click', () => select(button));
-            select(buttons[0]);
+            map.data.addListener('click', () => select(selected));
+            select(selected, false);
             root.setAttribute('data-map-enabled', '');
             placeholder.hidden = true;
             caption.hidden = false;
