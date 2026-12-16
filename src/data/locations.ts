@@ -18,6 +18,7 @@ export const locations = [
   },
   {
     name: 'Cartago',
+    phone: { display: '316 356 9443', international: '+573163569443' },
     city: 'Cartago, Valle del Cauca',
     address: 'Avenida de la Óptica #00-00',
     hours: ['Lunes a viernes · 9:00 a. m. a 6:00 p. m.', 'Sábado · 9:00 a. m. a 1:00 p. m.'],

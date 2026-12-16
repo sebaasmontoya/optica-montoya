@@ -28,6 +28,7 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
           >{location.name}</button>
         </h3>
         <p>{location.address}<br />{location.city}</p>
+        {location.phone && <a class="visit-directions" href={`tel:${location.phone.international}`}>Llamar al {location.phone.display}</a>}
         <h4>Horarios de atención</h4>
         <ul>
           {location.hours.map((hour) => <li>{hour}</li>)}
@@ -49,6 +50,7 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
           <h4>{location.name}</h4>
           {location.demo && <p class="visit-demo">Sede ficticia · datos de demostración</p>}
           <p>{location.address}<br />{location.city}</p>
+          {location.phone && <a class="visit-directions" href={`tel:${location.phone.international}`}>Llamar al {location.phone.display}</a>}
           <p class="visit-hours-label">Horarios de atención</p>
           <ul>{location.hours.map((hour) => <li>{hour}</li>)}</ul>
           {location.directions && <a class="visit-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
