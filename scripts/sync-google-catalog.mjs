@@ -1,5 +1,5 @@
-import { createSign } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { createHash, createSign, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 
 const tabs = {
@@ -81,7 +81,32 @@ const slugs = new Set();
 const imageDirectory = 'public/images/catalog-sync';
 const imageExtensions = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/avif': '.avif' };
 const slugify = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const number = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+const blank = value => value === undefined || value === null || value === '';
+
+function readNumber(value, column, location, { required = false, integer = false } = {}) {
+  if (!required && blank(value)) return undefined;
+  if (!Number.isFinite(value) || value < 0 || (integer && !Number.isSafeInteger(value))) {
+    throw new Error(location + ': Invalid ' + column + '. Expected a non-negative ' + (integer ? 'integer.' : 'number.'));
+  }
+  return value;
+}
+
+function readCheckbox(value, column, location) {
+  if (blank(value)) return false;
+  if (typeof value !== 'boolean') throw new Error(location + ': Invalid ' + column + '. Use a checkbox.');
+  return value;
+}
+
+async function writeAtomically(target, data) {
+  const temporary = target + '.tmp-' + randomUUID();
+  try {
+    await writeFile(temporary, data);
+    await rename(temporary, target);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+}
+
 const attributeColumns = {
   genero: 'Genero',
   color: 'Color',
@@ -118,7 +143,7 @@ function productPhotos(files, id, folderName) {
 }
 
 for (const [index, [tab, [categoryId, folderName]]] of Object.entries(tabs).entries()) {
-  const { values = [] } = sheet.valueRanges[index];
+  const { values = [] } = sheet.valueRanges?.[index] ?? {};
   const folder = folders.find((item) => item.name === folderName && item.mimeType === 'application/vnd.google-apps.folder');
   if (!folder) throw new Error('Could not find image folder: ' + folderName);
   const [headers, ...rows] = values;
@@ -126,38 +151,54 @@ for (const [index, [tab, [categoryId, folderName]]] of Object.entries(tabs).entr
     if (!headers?.includes(column)) throw new Error(tab + ': Missing column ' + column);
   }
   const files = await listChildren(folder.id);
-  for (const row of rows) {
+  for (const [rowIndex, row] of rows.entries()) {
     const item = Object.fromEntries(headers.map((header, index) => [header, row[index]]));
-    if (item.Publicado !== true) continue;
     const id = String(item.ID ?? '').trim();
+    const location = tab + ' row ' + (rowIndex + 2) + ' (ID ' + (id || 'missing') + ')';
+    if (!readCheckbox(item.Publicado, 'Publicado', location)) continue;
     const name = String(item.Nombre ?? '').trim();
     const slug = slugify(id);
     if (!slug || !name || slugs.has(slug)) {
-      throw new Error(tab + ': Missing name or missing/duplicate product ID (' + id + ').');
+      throw new Error(location + ': Missing name or missing/duplicate product ID.');
     }
+    const regularPrice = readNumber(item.Precio, 'Precio', location, { required: true });
+    const offer = readNumber(item.Precio_Oferta, 'Precio_Oferta', location);
+    const units = readNumber(item.Unidades, 'Unidades', location, { integer: true });
+    const available = readCheckbox(item.Disponible, 'Disponible', location) && (units ?? 1) > 0;
+    const featured = readCheckbox(item.Destacado, 'Destacado', location);
+    const promoted = offer !== undefined && offer > 0 && offer < regularPrice;
     slugs.add(slug);
-    published.push({ item, id, slug, name, categoryId, photos: productPhotos(files, id, folderName) });
+    published.push({
+      item, id, slug, name, categoryId, location, available, featured, promoted,
+      price: promoted ? offer : regularPrice,
+      photos: productPhotos(files, id, folderName),
+    });
   }
 }
 
 await mkdir(imageDirectory, { recursive: true });
 const downloaded = new Set();
-for (const { item, id, slug, name, categoryId, photos } of published) {
+for (const { item, id, slug, name, categoryId, location, photos, price, available, promoted, featured } of published) {
   const images = [];
   for (const [index, { file }] of photos.entries()) {
     const fileName = file.md5Checksum + imageExtensions[file.mimeType];
     if (!downloaded.has(fileName)) {
-      const contents = await get(drive + '/' + encodeURIComponent(file.id) + '?alt=media');
-      await writeFile(imageDirectory + '/' + fileName, Buffer.from(await contents.arrayBuffer()));
+      try {
+        const contents = await get(drive + '/' + encodeURIComponent(file.id) + '?alt=media');
+        const bytes = Buffer.from(await contents.arrayBuffer());
+        if (createHash('md5').update(bytes).digest('hex') !== file.md5Checksum.toLowerCase()) {
+          throw new Error('The downloaded content differs from the listed file.');
+        }
+        await writeAtomically(imageDirectory + '/' + fileName, bytes);
+      } catch (error) {
+        throw new Error(location + ': Could not import photo ' + file.name + '. ' + error.message, { cause: error });
+      }
       downloaded.add(fileName);
     }
-    const alt = index === 0 ? name : name + ' · Imagen ' + (index + 1);
+    const alt = index === 0 ? name : name + ' - Imagen ' + (index + 1);
     images.push({ src: '/images/catalog-sync/' + fileName, alt });
   }
   const [cover] = images;
-  const regularPrice = number(item.Precio);
-  const salePrice = number(item.Precio_Oferta);
-  const promoted = regularPrice !== undefined && salePrice !== undefined && salePrice > 0 && salePrice < regularPrice;
   const description = String(item.Descripcion ?? '').trim();
   const attributes = Object.fromEntries(Object.entries(attributeColumns)
     .filter(([, column]) => item[column] !== undefined && item[column] !== '')
@@ -165,13 +206,10 @@ for (const { item, id, slug, name, categoryId, photos } of published) {
   products.push({
     id, slug, name, categoryId, summary: description, description: description || undefined,
     image: cover.src, imageAlt: cover.alt, images, brand: item.Marca || undefined,
-    price: promoted ? salePrice : regularPrice,
-    available: item.Disponible === true && (number(item.Unidades) ?? 1) > 0,
-    promoted, featured: item.Destacado === true, attributes,
+    price, available, promoted, featured, attributes,
   });
 }
 
 const snapshot = 'src/data/google-catalog.generated.json';
-await writeFile(snapshot + '.tmp', JSON.stringify(products, null, 2) + '\n');
-await rename(snapshot + '.tmp', snapshot);
+await writeAtomically(snapshot, JSON.stringify(products, null, 2) + '\n');
 console.log('Catalog synced: ' + products.length + ' published products.');
