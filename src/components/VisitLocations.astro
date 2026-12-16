@@ -1,11 +1,6 @@
 ---
 import { business } from '../data/contact';
 
-const longitude = Number(import.meta.env.PUBLIC_MAPS_PEREIRA_LONGITUDE);
-const latitude = Number(import.meta.env.PUBLIC_MAPS_PEREIRA_LATITUDE);
-const hasPereiraPin = Boolean(import.meta.env.PUBLIC_MAPS_PEREIRA_LATITUDE?.trim()
-  && import.meta.env.PUBLIC_MAPS_PEREIRA_LONGITUDE?.trim())
-  && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
 const directions = new URL('https://www.google.com/maps/dir/');
 directions.search = new URLSearchParams({
   api: '1', destination: business.address + ', ' + business.city + ', Colombia',
@@ -18,9 +13,9 @@ const locations = [
     hours: business.hours,
     directions: directions.href,
     demo: false,
-    position: hasPereiraPin ? { lat: latitude, lng: longitude } : { lat: 4.81428, lng: -75.69488 },
-    markerLabel: hasPereiraPin ? 'Óptica Montoya · Pereira' : 'Pereira · ubicación aproximada',
-    zoom: hasPereiraPin ? 17 : 13,
+    position: { lat: 4.8160405, lng: -75.6965018 },
+    markerLabel: 'Óptica Montoya · Pereira',
+    zoom: 18,
   },
   {
     name: 'Cartago',
