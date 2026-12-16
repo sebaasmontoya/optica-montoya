@@ -23,7 +23,6 @@ export const locations = [
   },
   {
     name: 'Cartago',
-    phone: { display: '316 356 9443', international: '+573163569443' },
     whatsapp: 'https://wa.me/573163569443',
     city: cartagoCity,
     address: cartagoAddress,
