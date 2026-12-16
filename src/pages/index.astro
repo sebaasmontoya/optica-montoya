@@ -41,14 +41,7 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
   <BrandCarousel />
 
   <section class="product-section section-space" aria-labelledby="featured-title"><div class="wrap">
-    <div class="section-heading"><h2 id="featured-title">Productos más vendidos</h2></div>
     <FeaturedProducts />
-    <div class="product-catalog-action" data-category-cta-container>
-      <a class="primary" href={opticalCategory.href} data-category-cta>
-        <span data-category-cta-label>Explorar Gafas oftálmicas</span>
-        <span aria-hidden="true">↗</span>
-      </a>
-    </div>
   </div></section>
 
   <section class="wrap section-space" id="servicios" aria-labelledby="care-title">

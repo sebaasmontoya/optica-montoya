@@ -59,6 +59,8 @@ export interface Product {
   price?: number;
   /** Fictional display price for the catalog preview. */
   demoPrice?: number;
+  /** Confirmed regular price when the imported product is on sale. */
+  originalPrice?: number;
   /** Use when a confirmed frame price applies to the frame alone. */
   priceScope?: 'frame' | 'package' | 'product';
   priceUnit?: string;
