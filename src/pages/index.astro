@@ -2,7 +2,7 @@
 import Layout from '../layouts/BaseLayout.astro';
 import FloatingGlasses from '../components/FloatingGlasses.jsx';
 import BrandCarousel from '../components/BrandCarousel.astro';
-import Locations from '../components/Locations.astro';
+import VisitLocations from '../components/VisitLocations.astro';
 import FeaturedProducts from '../components/FeaturedProducts.astro';
 import { productCategories } from '../data/products';
 import '../styles/home.css';
@@ -87,7 +87,7 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
 
   <section class="wrap section-space" id="sedes">
     <div class="section-heading"><h2>Visítanos</h2><a class="inline-link" href="/contacto">Ver contacto ↗</a></div>
-    <Locations />
+    <VisitLocations />
   </section>
 
   <section class="wrap final-action"><div><h2>Hablemos de tu visión.</h2><p>Consulta cómo solicitar una evaluación visual en la óptica.</p></div><a class="primary" href="/contacto?consulta=examen">Consultar disponibilidad ↗</a></section>

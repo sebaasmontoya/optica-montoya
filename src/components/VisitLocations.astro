@@ -1,0 +1,214 @@
+---
+import { business } from '../data/contact';
+
+const longitude = Number(import.meta.env.PUBLIC_MAPS_PEREIRA_LONGITUDE);
+const latitude = Number(import.meta.env.PUBLIC_MAPS_PEREIRA_LATITUDE);
+const hasPereiraPin = Boolean(import.meta.env.PUBLIC_MAPS_PEREIRA_LATITUDE?.trim()
+  && import.meta.env.PUBLIC_MAPS_PEREIRA_LONGITUDE?.trim())
+  && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+const directions = new URL('https://www.google.com/maps/dir/');
+directions.search = new URLSearchParams({
+  api: '1', destination: business.address + ', ' + business.city + ', Colombia',
+}).toString();
+const locations = [
+  {
+    name: 'Pereira',
+    city: business.city,
+    address: business.address,
+    hours: business.hours,
+    directions: directions.href,
+    demo: false,
+    position: hasPereiraPin ? { lat: latitude, lng: longitude } : { lat: 4.81428, lng: -75.69488 },
+    markerLabel: hasPereiraPin ? 'Óptica Montoya · Pereira' : 'Pereira · ubicación aproximada',
+    zoom: hasPereiraPin ? 17 : 13,
+  },
+  {
+    name: 'Cartago',
+    city: 'Cartago, Valle del Cauca',
+    address: 'Avenida de la Óptica #00-00',
+    hours: ['Lunes a viernes · 9:00 a. m. a 6:00 p. m.', 'Sábado · 9:00 a. m. a 1:00 p. m.'],
+    directions: undefined,
+    demo: true,
+    position: { lat: 4.7454, lng: -75.91247 },
+    markerLabel: 'Cartago · referencia de la ciudad, sede por confirmar',
+    zoom: 13,
+  },
+];
+---
+
+<div class="visit-layout" data-visit-locations data-key={import.meta.env.PUBLIC_GOOGLE_MAPS_API_KEY?.trim()}>
+  <div class="visit-cards">
+    {locations.map((location, index) => (
+      <article class="visit-card">
+        {location.demo && <p class="visit-demo">Sede ficticia · datos de demostración</p>}
+        <h3>
+          <span>{location.name}</span>
+          <button
+            type="button"
+            aria-pressed={index === 0}
+            aria-controls="visit-map"
+            data-location={JSON.stringify({ position: location.position, label: location.markerLabel, zoom: location.zoom })}
+          >{location.name}</button>
+        </h3>
+        <p>{location.address}<br />{location.city}</p>
+        <h4>Horarios de atención</h4>
+        <ul>
+          {location.hours.map((hour) => <li>{hour}</li>)}
+        </ul>
+        {location.directions && <a class="visit-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
+      </article>
+    ))}
+  </div>
+  <div class="visit-map-panel">
+    <div class="visit-map" id="visit-map" role="region" aria-label="Mapa de sedes"></div>
+    <p class="visit-map-placeholder" data-map-placeholder>Mapa interactivo no disponible. Usa «Cómo llegar» para la sede de Pereira.</p>
+    <p class="visit-map-caption" data-map-caption role="status" hidden></p>
+  </div>
+</div>
+
+<style>
+  .visit-layout, .visit-cards { display: grid; gap: 1rem; }
+  .visit-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: .55rem;
+    padding: clamp(1.1rem, 2.2vw, 1.65rem);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+  .visit-card h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); }
+  .visit-card h4, .visit-card p, .visit-card ul { margin: 0; }
+  .visit-card h4 { font-size: .85rem; }
+  .visit-card ul { padding: 0; list-style: none; color: var(--muted); font-size: .85rem; }
+  .visit-card h3 button, .visit-map-panel { display: none; }
+  .visit-demo { font-size: .8rem; font-weight: 700; }
+  .visit-directions { position: relative; z-index: 1; width: fit-content; color: var(--accent); font-weight: 700; }
+  .visit-map-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--care); }
+  .visit-map { min-width: 0; min-height: 24rem; }
+  .visit-map-panel:not([data-map-ready]) .visit-map { display: none; }
+  .visit-map-panel [hidden] { display: none; }
+  .visit-map-placeholder { align-self: center; justify-self: center; max-width: 27ch; padding: 1rem; text-align: center; }
+  .visit-map-caption { margin: 0; padding: .75rem 1rem; font-size: .85rem; background: var(--surface); }
+
+  @media (min-width: 900px) {
+    .visit-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    .visit-map-panel { display: grid; grid-template-rows: 1fr auto; min-height: 24rem; }
+    [data-map-enabled] .visit-card h3 span { display: none; }
+    [data-map-enabled] .visit-card h3 button {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+    [data-map-enabled] .visit-card h3 button::after { position: absolute; inset: 0; border-radius: 1rem; content: ''; }
+    .visit-card:has(button[aria-pressed='true']) { border-color: var(--accent); }
+    .visit-card:has(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .visit-layout:not([data-map-enabled]) .visit-card { border-color: var(--line); }
+  }
+</style>
+
+<script>
+  type Location = { position: { lat: number; lng: number }; label: string; zoom: number };
+  type MapInstance = {
+    panTo(position: Location['position']): void;
+    setZoom(zoom: number): void;
+    data: {
+      add(feature: { geometry: Location['position'] }): { setGeometry(position: Location['position']): void };
+      setStyle(style: { title: string }): void;
+    };
+  };
+  type MapsWindow = Window & {
+    google?: { maps: { Map: new (element: HTMLElement, options: {
+      center: Location['position']; zoom: number; streetViewControl: boolean; mapTypeControl: boolean; gestureHandling: 'cooperative';
+    }) => MapInstance } };
+    initVisitMap?: () => void;
+    gm_authFailure?: () => void;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-visit-locations]');
+  const panel = root?.querySelector<HTMLElement>('.visit-map-panel');
+  const mapElement = panel?.querySelector<HTMLElement>('.visit-map');
+  const placeholder = panel?.querySelector<HTMLElement>('[data-map-placeholder]');
+  const caption = panel?.querySelector<HTMLElement>('[data-map-caption]');
+  const buttons = root?.querySelectorAll<HTMLButtonElement>('button[data-location]');
+  const desktop = matchMedia('(min-width: 900px)');
+  const key = root?.dataset.key;
+
+  if (root && panel && mapElement && placeholder && caption && buttons?.length && key) {
+    const host = window as MapsWindow;
+    let started = false;
+    let failed = false;
+
+    const showFallback = () => {
+      failed = true;
+      root.removeAttribute('data-map-enabled');
+      panel.removeAttribute('data-map-ready');
+      placeholder.textContent = 'Mapa interactivo no disponible. Usa «Cómo llegar» para la sede de Pereira.';
+      placeholder.hidden = false;
+      caption.hidden = true;
+    };
+
+    const loadMap = () => {
+      if (!desktop.matches || started) return;
+      started = true;
+      placeholder.textContent = 'Cargando mapa…';
+      const request = document.createElement('script');
+      const query = new URLSearchParams({
+        key, callback: 'initVisitMap', loading: 'async', language: 'es', region: 'CO',
+        auth_referrer_policy: 'origin', v: 'quarterly',
+      });
+      const timeout = window.setTimeout(showFallback, 12000);
+      host.gm_authFailure = () => {
+        window.clearTimeout(timeout);
+        showFallback();
+      };
+      host.initVisitMap = () => {
+        window.clearTimeout(timeout);
+        const maps = host.google?.maps;
+        if (failed || !maps) return;
+        const render = () => {
+          if (!desktop.matches || failed) return;
+          desktop.removeEventListener('change', render);
+          panel.setAttribute('data-map-ready', '');
+          try {
+            const first = JSON.parse(buttons[0].dataset.location ?? '') as Location;
+            const map = new maps.Map(mapElement, {
+              center: first.position, zoom: first.zoom, streetViewControl: false, mapTypeControl: false, gestureHandling: 'cooperative',
+            });
+            const marker = map.data.add({ geometry: first.position });
+            const select = (button: HTMLButtonElement) => {
+              if (failed) return;
+              const location = JSON.parse(button.dataset.location ?? '') as Location;
+              marker.setGeometry(location.position);
+              map.data.setStyle({ title: location.label });
+              map.panTo(location.position);
+              map.setZoom(location.zoom);
+              for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+              caption.textContent = location.label;
+            };
+            for (const button of buttons) button.addEventListener('click', () => select(button));
+            select(buttons[0]);
+            root.setAttribute('data-map-enabled', '');
+            placeholder.hidden = true;
+            caption.hidden = false;
+          } catch {
+            showFallback();
+          }
+        };
+        if (desktop.matches) render();
+        else desktop.addEventListener('change', render);
+      };
+      request.src = 'https://maps.googleapis.com/maps/api/js?' + query;
+      request.async = true;
+      request.onerror = host.gm_authFailure;
+      document.head.append(request);
+    };
+
+    desktop.addEventListener('change', loadMap);
+    loadMap();
+  }
+</script>
