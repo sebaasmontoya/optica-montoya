@@ -1,6 +1,5 @@
 import { createSign } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { basename, extname } from 'node:path';
 
 const tabs = {
   oftalmicas: ['gafas-con-formula', 'Oftalmicas'],
@@ -70,15 +69,17 @@ async function listChildren(parent) {
 }
 
 const parameters = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE' });
+const photoTab = 'Imagenes';
 for (const tab of Object.keys(tabs)) parameters.append('ranges', tab + '!A:Z');
+parameters.append('ranges', photoTab + '!A:D');
 const [sheet, folders] = await Promise.all([
   get('https://sheets.googleapis.com/v4/spreadsheets/' + spreadsheet + '/values:batchGet?' + parameters).then((response) => response.json()),
   listChildren(imagesFolder),
 ]);
 const products = [];
-const ids = new Set();
+const entries = new Map();
+const categoryFiles = new Map();
 const imageDirectory = 'public/images/catalog-sync';
-await mkdir(imageDirectory, { recursive: true });
 const imageExtensions = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/avif': '.avif' };
 const slugify = (value) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const number = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
@@ -100,35 +101,99 @@ for (const [index, [tab, [categoryId, folderName]]] of Object.entries(tabs).entr
   for (const column of ['ID', 'Nombre', 'Precio', 'Publicado']) {
     if (!headers?.includes(column)) throw new Error(tab + ': Missing column ' + column);
   }
-  const files = (await listChildren(folder.id)).filter((file) => imageExtensions[file.mimeType] && file.md5Checksum);
+  const files = await listChildren(folder.id);
+  categoryFiles.set(categoryId, new Map(files.map(file => [file.id, file])));
   for (const row of rows) {
     const item = Object.fromEntries(headers.map((header, index) => [header, row[index]]));
-    if (item.Publicado !== true) continue;
+    if (row.every(value => value === '' || value === undefined)) continue;
     const id = String(item.ID ?? '').trim();
     const name = String(item.Nombre ?? '').trim();
     const slug = slugify(id);
-    if (!slug || !name || ids.has(slug)) throw new Error(tab + ': Missing name or missing/duplicate product ID (' + id + ').');
-    ids.add(slug);
-    const file = files.find((entry) => basename(entry.name, extname(entry.name)).toLowerCase() === id.toLowerCase());
-    if (!file) throw new Error(tab + ': No matching product photo for ID ' + id + '.');
-    const fileName = file.md5Checksum + imageExtensions[file.mimeType];
-    const contents = await get(drive + '/' + encodeURIComponent(file.id) + '?alt=media');
-    await writeFile(imageDirectory + '/' + fileName, Buffer.from(await contents.arrayBuffer()));
-    const regularPrice = number(item.Precio);
-    const salePrice = number(item.Precio_Oferta);
-    const promoted = regularPrice !== undefined && salePrice !== undefined && salePrice > 0 && salePrice < regularPrice;
-    const description = String(item.Descripcion ?? '').trim();
-    const attributes = Object.fromEntries(Object.entries(attributeColumns)
-      .filter(([, column]) => item[column] !== undefined && item[column] !== '')
-      .map(([key, column]) => [key, String(item[column]).trim()]));
-    products.push({
-      id, slug, name, categoryId, summary: description, description: description || undefined,
-      image: '/images/catalog-sync/' + fileName, imageAlt: name, brand: item.Marca || undefined,
-      price: promoted ? salePrice : regularPrice,
-      available: item.Disponible === true && (number(item.Unidades) ?? 1) > 0,
-      promoted, featured: item.Destacado === true, attributes,
-    });
+    if (item.Publicado !== true && !id) continue;
+    if (!slug || (item.Publicado === true && !name) || entries.has(id)) {
+      throw new Error(tab + ': Missing name or missing/duplicate product ID (' + id + ').');
+    }
+    entries.set(id, { item, id, slug, name, categoryId, photos: [] });
   }
+}
+
+function driveFileId(value) {
+  let url;
+  try {
+    url = new URL(String(value ?? '').trim());
+  } catch {
+    return undefined;
+  }
+  if (url.protocol !== 'https:' || url.hostname !== 'drive.google.com') return undefined;
+  const id = url.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/)?.[1]
+    ?? (['/open', '/uc'].includes(url.pathname) ? url.searchParams.get('id') : undefined);
+  return id && /^[\w-]+$/.test(id) ? id : undefined;
+}
+
+const { values: [photoHeaders, ...photoRows] = [] } = sheet.valueRanges[Object.keys(tabs).length] ?? {};
+for (const header of ['Producto_ID', 'Archivo_Drive', 'Orden', 'Texto_alternativo']) {
+  if (!photoHeaders?.includes(header)) throw new Error(photoTab + ': Missing column ' + header);
+}
+const errors = [];
+for (const [index, row] of photoRows.entries()) {
+  if (row.every(value => value === '' || value === undefined)) continue;
+  const { Producto_ID, Archivo_Drive, Orden, Texto_alternativo } =
+    Object.fromEntries(photoHeaders.map((header, column) => [header, row[column]]));
+  const id = String(Producto_ID ?? '').trim();
+  const entry = entries.get(id);
+  const fileId = driveFileId(Archivo_Drive);
+  const file = entry && categoryFiles.get(entry.categoryId).get(fileId);
+  const alt = String(Texto_alternativo ?? '').trim();
+  const location = photoTab + ' row ' + (index + 2);
+  if (!entry) errors.push(location + ': Unknown Producto_ID (' + id + ').');
+  else if (!fileId) errors.push(location + ': Archivo_Drive must be a Drive file link.');
+  else if (!file) errors.push(location + ': Drive file is missing, inaccessible, or outside the product category folder.');
+  else if (!imageExtensions[file.mimeType] || !/^[a-f0-9]{32}$/i.test(file.md5Checksum ?? '')) {
+    errors.push(location + ': Drive file is not a supported JPEG, PNG, WebP, or AVIF image.');
+  } else if (!Number.isSafeInteger(Orden) || Orden < 1) errors.push(location + ': Orden must be a positive integer.');
+  else if (!alt) errors.push(location + ': Texto_alternativo is required.');
+  else if (entry.photos.some(photo => photo.order === Orden || photo.file.id === fileId)) {
+    errors.push(location + ': Duplicate photo order or Drive file for Producto_ID ' + id + '.');
+  } else entry.photos.push({ file, alt, order: Orden });
+}
+
+const published = [...entries.values()].filter(({ item }) => item.Publicado === true);
+const slugs = new Set();
+for (const { id, slug, photos } of published) {
+  if (slugs.has(slug)) errors.push('Duplicate published product URL for ID ' + id + '.');
+  slugs.add(slug);
+  if (!photos.length) errors.push(photoTab + ': No valid photo mapped for published product ' + id + '.');
+}
+if (errors.length) throw new Error('Catalog photo validation failed:\n' + errors.join('\n'));
+
+await mkdir(imageDirectory, { recursive: true });
+const downloaded = new Set();
+for (const { item, id, slug, name, categoryId, photos } of published) {
+  const images = [];
+  for (const { file, alt } of photos.sort((first, second) => first.order - second.order)) {
+    const fileName = file.md5Checksum + imageExtensions[file.mimeType];
+    if (!downloaded.has(fileName)) {
+      const contents = await get(drive + '/' + encodeURIComponent(file.id) + '?alt=media');
+      await writeFile(imageDirectory + '/' + fileName, Buffer.from(await contents.arrayBuffer()));
+      downloaded.add(fileName);
+    }
+    images.push({ src: '/images/catalog-sync/' + fileName, alt });
+  }
+  const [cover] = images;
+  const regularPrice = number(item.Precio);
+  const salePrice = number(item.Precio_Oferta);
+  const promoted = regularPrice !== undefined && salePrice !== undefined && salePrice > 0 && salePrice < regularPrice;
+  const description = String(item.Descripcion ?? '').trim();
+  const attributes = Object.fromEntries(Object.entries(attributeColumns)
+    .filter(([, column]) => item[column] !== undefined && item[column] !== '')
+    .map(([key, column]) => [key, String(item[column]).trim()]));
+  products.push({
+    id, slug, name, categoryId, summary: description, description: description || undefined,
+    image: cover.src, imageAlt: cover.alt, images, brand: item.Marca || undefined,
+    price: promoted ? salePrice : regularPrice,
+    available: item.Disponible === true && (number(item.Unidades) ?? 1) > 0,
+    promoted, featured: item.Destacado === true, attributes,
+  });
 }
 
 const snapshot = 'src/data/google-catalog.generated.json';
