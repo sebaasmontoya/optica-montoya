@@ -28,8 +28,9 @@ export const locations = [
     address: cartagoAddress,
     hours: business.hours,
     directions: directionsTo(cartagoAddress, cartagoCity),
-    position: { lat: 4.7454, lng: -75.91247 },
-    markerLabel: 'Cartago · ubicación aproximada en la ciudad',
-    zoom: 13,
+    // Google Maps business listing, CID 6168488148847009262.
+    position: { lat: 4.750334, lng: -75.910314 },
+    markerLabel: 'Óptica Montoya · Cartago',
+    zoom: 18,
   },
 ];
