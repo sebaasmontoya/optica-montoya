@@ -17,7 +17,6 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
   <div class="visit-cards">
     {locations.map((location, index) => (
       <article class="visit-card">
-        {location.demo && <p class="visit-demo">Sede ficticia · datos de demostración</p>}
         <h3>
           <span>{location.name}</span>
           <button
@@ -29,30 +28,33 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
         </h3>
         <p>{location.address}<br />{location.city}</p>
         {location.phone && <a class="visit-directions" href={`tel:${location.phone.international}`}>Llamar al {location.phone.display}</a>}
+        {location.whatsapp && <a class="visit-directions" href={location.whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>}
         <h4>Horarios de atención</h4>
-        <ul>
-          {location.hours.map((hour) => <li>{hour}</li>)}
-        </ul>
+        {location.hours.length > 0
+          ? <ul>{location.hours.map((hour) => <li>{hour}</li>)}</ul>
+          : <p class="visit-note">Horarios por confirmar</p>}
         {location.directions && <a class="visit-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
-        {showWhatsApp && !location.demo && (whatsapp
+        {showWhatsApp && location.name === 'Pereira' && (whatsapp
           ? <a class="visit-directions" href={whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>
-          : <p class="visit-demo">WhatsApp por confirmar</p>)}
+          : <p class="visit-note">WhatsApp por confirmar</p>)}
       </article>
     ))}
   </div>
   <div class="visit-map-panel">
     <div class="visit-map" id={id} role="region" aria-label="Mapa de sedes"></div>
-    <p class="visit-map-placeholder" data-map-placeholder>Mapa interactivo no disponible. Usa «Cómo llegar» para la sede de Pereira.</p>
+    <p class="visit-map-placeholder" data-map-placeholder>Mapa interactivo no disponible. Usa «Cómo llegar» en la tarjeta de la sede.</p>
     <section class="visit-details" id={id + '-details'} aria-label="Detalles de la sede" hidden>
       <button class="visit-close" type="button" aria-label="Cerrar detalles de la sede" data-close-details>×</button>
       {locations.map((location, index) => (
         <div class="visit-place" data-place={index} hidden>
           <h4>{location.name}</h4>
-          {location.demo && <p class="visit-demo">Sede ficticia · datos de demostración</p>}
           <p>{location.address}<br />{location.city}</p>
           {location.phone && <a class="visit-directions" href={`tel:${location.phone.international}`}>Llamar al {location.phone.display}</a>}
+          {location.whatsapp && <a class="visit-directions" href={location.whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>}
           <p class="visit-hours-label">Horarios de atención</p>
-          <ul>{location.hours.map((hour) => <li>{hour}</li>)}</ul>
+          {location.hours.length > 0
+            ? <ul>{location.hours.map((hour) => <li>{hour}</li>)}</ul>
+            : <p class="visit-note">Horarios por confirmar</p>}
           {location.directions && <a class="visit-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
         </div>
       ))}
@@ -78,7 +80,7 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
   .visit-card h4 { font-size: .85rem; }
   .visit-card ul { padding: 0; list-style: none; color: var(--muted); font-size: .85rem; }
   .visit-card h3 button, .visit-map-panel { display: none; }
-  .visit-demo { font-size: .8rem; font-weight: 700; }
+  .visit-note { font-size: .8rem; font-weight: 700; }
   .visit-directions { position: relative; z-index: 1; width: fit-content; color: var(--accent); font-weight: 700; }
   .visit-map-panel { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--care); }
   .visit-map { min-width: 0; min-height: 24rem; }
@@ -178,7 +180,7 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
       failed = true;
       root.removeAttribute('data-map-enabled');
       panel.removeAttribute('data-map-ready');
-      placeholder.textContent = 'Mapa interactivo no disponible. Usa «Cómo llegar» para la sede de Pereira.';
+      placeholder.textContent = 'Mapa interactivo no disponible. Usa «Cómo llegar» en la tarjeta de la sede.';
       placeholder.hidden = false;
       caption.hidden = true;
       details.hidden = true;
