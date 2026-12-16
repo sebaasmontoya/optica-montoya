@@ -12,6 +12,7 @@ const cartagoCity = 'Cartago, Valle del Cauca';
 export const locations = [
   {
     name: 'Pereira',
+    whatsapp: 'https://wa.me/573182123675',
     city: business.city,
     address: business.address,
     hours: business.hours,
@@ -26,7 +27,7 @@ export const locations = [
     whatsapp: 'https://wa.me/573163569443',
     city: cartagoCity,
     address: cartagoAddress,
-    hours: [],
+    hours: business.hours,
     directions: directionsTo(cartagoAddress, cartagoCity),
     position: { lat: 4.7454, lng: -75.91247 },
     markerLabel: 'Cartago · ubicación aproximada en la ciudad',

@@ -1,15 +1,10 @@
 ---
-import { business } from '../data/contact';
-
 import { locations } from '../data/locations';
 
 interface Props {
   id: string;
-  showWhatsApp?: boolean;
 }
-const { id, showWhatsApp = false } = Astro.props;
-const greeting = encodeURIComponent('Hola, Óptica Montoya. Quisiera consultar sobre la sede de Pereira.');
-const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=${greeting}`;
+const { id } = Astro.props;
 
 ---
 
@@ -26,36 +21,36 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
             data-location={JSON.stringify({ position: location.position, label: location.markerLabel, zoom: location.zoom })}
           >{location.name}</button>
         </h3>
-        <p>{location.address}<br />{location.city}</p>
+        <p class="visit-address"><strong>{location.address}</strong><br />{location.city}</p>
         {location.phone && <a class="visit-directions" href={`tel:${location.phone.international}`}>Llamar al {location.phone.display}</a>}
-        {location.whatsapp && <a class="visit-directions" href={location.whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>}
-        <h4>Horarios de atención</h4>
-        {location.hours.length > 0
-          ? <ul>{location.hours.map((hour) => <li>{hour}</li>)}</ul>
-          : <p class="visit-note">Horarios por confirmar</p>}
-        {location.directions && <a class="visit-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
-        {showWhatsApp && location.name === 'Pereira' && (whatsapp
-          ? <a class="visit-directions" href={whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>
-          : <p class="visit-note">WhatsApp por confirmar</p>)}
+        <div class="visit-hours">
+          <h4>Horarios de atención</h4>
+          <ul>{location.hours.map((hour) => {
+            const [day, time] = hour.split(' · ');
+            return <li><strong>{day}</strong><span>{time}</span></li>;
+          })}</ul>
+        </div>
+        <a class="primary visit-whatsapp" href={location.whatsapp} aria-label={'WhatsApp de la sede de ' + location.name}>
+          <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232" /></svg>
+          WhatsApp
+        </a>
+        <a class="visit-directions visit-mobile-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>
       </article>
     ))}
   </div>
   <div class="visit-map-panel">
     <div class="visit-map" id={id} role="region" aria-label="Mapa de sedes"></div>
-    <p class="visit-map-placeholder" data-map-placeholder>Mapa interactivo no disponible. Usa «Cómo llegar» en la tarjeta de la sede.</p>
+    <p class="visit-map-placeholder" data-map-placeholder>Mapa interactivo no disponible. Consulta la dirección en la tarjeta de la sede.</p>
     <section class="visit-details" id={id + '-details'} aria-label="Detalles de la sede" hidden>
       <button class="visit-close" type="button" aria-label="Cerrar detalles de la sede" data-close-details>×</button>
       {locations.map((location, index) => (
         <div class="visit-place" data-place={index} hidden>
           <h4>{location.name}</h4>
-          <p>{location.address}<br />{location.city}</p>
+          <p class="visit-address"><strong>{location.address}</strong><br />{location.city}</p>
           {location.phone && <a class="visit-directions" href={`tel:${location.phone.international}`}>Llamar al {location.phone.display}</a>}
-          {location.whatsapp && <a class="visit-directions" href={location.whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>}
           <p class="visit-hours-label">Horarios de atención</p>
-          {location.hours.length > 0
-            ? <ul>{location.hours.map((hour) => <li>{hour}</li>)}</ul>
-            : <p class="visit-note">Horarios por confirmar</p>}
-          {location.directions && <a class="visit-directions" href={location.directions}>Cómo llegar <span aria-hidden="true">↗</span></a>}
+          <ul>{location.hours.map((hour) => <li>{hour}</li>)}</ul>
+          <a class="visit-directions" href={location.whatsapp}>WhatsApp <span aria-hidden="true">↗</span></a>
         </div>
       ))}
     </section>
@@ -69,19 +64,26 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
     position: relative;
     display: grid;
     align-content: start;
-    gap: .55rem;
-    padding: clamp(1.1rem, 2.2vw, 1.65rem);
+    gap: .8rem;
+    padding: clamp(1.1rem, 2vw, 1.65rem);
     border: 1px solid var(--line);
     border-radius: 1rem;
     background: var(--surface);
   }
-  .visit-card h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); }
+  .visit-card h3 { font-size: clamp(1.65rem, 2.25vw, 2.15rem); line-height: 1.12; }
   .visit-card h4, .visit-card p, .visit-card ul { margin: 0; }
-  .visit-card h4 { font-size: .85rem; }
-  .visit-card ul { padding: 0; list-style: none; color: var(--muted); font-size: .85rem; }
+  .visit-address { color: var(--muted); font-size: .96rem; line-height: 1.4; }
+  .visit-address strong { color: var(--ink); font-weight: 700; }
+  .visit-hours { display: grid; gap: .45rem; }
+  .visit-hours h4 { color: var(--ink); font-size: .9rem; }
+  .visit-hours ul { display: grid; gap: .35rem; padding: 0; list-style: none; line-height: 1.4; }
+  .visit-hours li { display: flex; flex-wrap: wrap; column-gap: .6rem; color: var(--muted); font-size: .925rem; }
+  .visit-hours li strong { color: var(--ink); font-weight: 650; }
+  .visit-hours li span { white-space: nowrap; }
   .visit-card h3 button, .visit-map-panel { display: none; }
-  .visit-note { font-size: .8rem; font-weight: 700; }
   .visit-directions { position: relative; z-index: 1; width: fit-content; color: var(--accent); font-weight: 700; }
+  .visit-whatsapp { position: relative; z-index: 1; width: 100%; }
+  .visit-whatsapp svg { flex: none; }
   .visit-map-panel { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--care); }
   .visit-map { min-width: 0; min-height: 24rem; }
   .visit-map-panel:not([data-map-ready]) .visit-map { display: none; }
@@ -122,6 +124,7 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
   }
 
   @media (min-width: 900px) {
+    .visit-mobile-directions { display: none; }
     .visit-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
     .visit-map-panel { display: grid; grid-template-rows: 1fr auto; min-height: 24rem; }
     [data-map-enabled] .visit-card h3 span { display: none; }
@@ -180,7 +183,7 @@ const whatsapp = business.whatsapp && `https://wa.me/${business.whatsapp}?text=$
       failed = true;
       root.removeAttribute('data-map-enabled');
       panel.removeAttribute('data-map-ready');
-      placeholder.textContent = 'Mapa interactivo no disponible. Usa «Cómo llegar» en la tarjeta de la sede.';
+      placeholder.textContent = 'Mapa interactivo no disponible. Consulta la dirección en la tarjeta de la sede.';
       placeholder.hidden = false;
       caption.hidden = true;
       details.hidden = true;
