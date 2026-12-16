@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "check": "astro check",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "catalog:sync": "node scripts/sync-google-catalog.mjs",
+    "prebuild": "node scripts/sync-google-catalog.mjs --if-configured"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.0",

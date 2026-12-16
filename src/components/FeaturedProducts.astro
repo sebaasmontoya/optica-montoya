@@ -1,5 +1,5 @@
 ---
-import { featuredProducts, productCategories } from '../data/products';
+import { featuredProducts, productCategories, usesGoogleCatalog } from '../data/products';
 import ProductCard from './catalog/ProductCard.astro';
 
 const categoryMenu = [
@@ -26,7 +26,7 @@ const categoryMenu = [
       </button>
     ))}
   </div>
-  <p class="product-note">Los datos y precios de las monturas son de muestra. Confirma disponibilidad y precios con la óptica.</p>
+  {!usesGoogleCatalog && <p class="product-note">Los datos y precios de las monturas son de muestra. Confirma disponibilidad y precios con la óptica.</p>}
   <div class="featured-products-grid" id="featured-grid">
     {featuredProducts.map((product) => (
       <div
