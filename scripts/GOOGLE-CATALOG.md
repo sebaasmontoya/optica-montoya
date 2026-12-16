@@ -5,18 +5,11 @@ Google Sheets supplies the products. The Drive folder supplies the photos. The s
 
 ## Product photos
 
-Keep each image in its category folder under the Drive image root: `Oftalmicas`, `Sol`, `Contacto`, or `Kids`. Filenames can change. The sync reads the Drive file ID from the pasted URL.
+Upload photos directly to the corresponding category folder under `Imagenes` in Drive: `Oftalmicas`, `Sol`, `Contacto`, or `Kids`.
 
-Add one row per photo to the `Imagenes` tab:
+For product ID `1`, upload `1-1.webp` as the cover. Add `1-2.webp`, `1-3.webp`, and so on for optional gallery images. One photo is enough. The sync uses the numeric order and matches the exact product ID in its category folder.
 
-| Producto_ID | Archivo_Drive | Orden | Texto_alternativo |
-| --- | --- | --- | --- |
-| 123 | Full Drive file URL | 1 | Montura negra vista de frente |
-| 123 | Full Drive file URL | 2 | Detalle de la varilla izquierda |
-
-Paste the full URL as text. Use a positive, unique order for each product and describe each image. The lowest order becomes the cover, and the product gallery follows the same order. Use JPEG, PNG, WebP, or AVIF files accessible to the service account.
-
-Before deploying this sync, add mappings for every previously published product, using its existing Drive photo links. Keep its product ID and publication setting as-is. Run a configured sync and resolve any reported tab rows before deploying. The sync reports invalid references, duplicate files or orders, and missing covers before replacing the snapshot. Filename-based matching has been removed.
+Existing files such as `1.webp` still work as single-photo covers. If both naming styles are present for the same ID, the numbered set takes precedence. Use a supported JPEG, PNG, WebP, or AVIF image for each position.
 
 ## Catalog sync
 
