@@ -89,14 +89,14 @@ const year = new Date().getFullYear();
           <button class="mobile-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
             <span class="mobile-toggle-label">Menú</span><span class="mobile-toggle-icon" aria-hidden="true">☰</span>
           </button>
-          <a class="cart-link" href="/carrito" aria-label="Carrito, 0 productos" aria-current={current('/carrito')}>
+          <button class="cart-link" type="button" aria-label="Carrito, 0 productos" aria-haspopup="dialog" aria-controls="site-cart-drawer" hidden>
             <svg class="cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.4L21 8H6" />
               <circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
             </svg>
             <span class="cart-label">Carrito</span>
             <span class="cart-count" aria-hidden="true">0</span>
-          </a>
+          </button>
           <button class="theme-toggle" type="button" aria-label="Modo oscuro" aria-pressed="false">
             <span class="theme-sun" aria-hidden="true">☀</span>
             <span class="theme-moon" aria-hidden="true">☾</span>
@@ -148,7 +148,7 @@ const year = new Date().getFullYear();
       const flyout = document.querySelector<HTMLElement>('#catalog-menu')!;
       const mobileToggle = document.querySelector<HTMLButtonElement>('.mobile-toggle')!;
       const nav = document.querySelector<HTMLElement>('#site-nav')!;
-      const cartLink = document.querySelector<HTMLAnchorElement>('.cart-link')!;
+      const cartLink = document.querySelector<HTMLButtonElement>('.cart-link')!;
       const cartCount = document.querySelector<HTMLElement>('.cart-count')!;
       const desktop = matchMedia('(min-width: 1141px)');
       const systemTheme = matchMedia('(prefers-color-scheme: dark)');

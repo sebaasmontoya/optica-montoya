@@ -38,18 +38,7 @@ export function registerDrawer(dialog: HTMLDialogElement, trigger: HTMLElement) 
     startedOnBackdrop = false;
   });
 
-  trigger.addEventListener('click', event => {
-    if (trigger instanceof HTMLAnchorElement) {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-    }
-    open();
-  });
-  document.querySelectorAll<HTMLButtonElement>('[data-switch-drawer]').forEach(button => {
-    if (button.dataset.switchDrawer !== dialog.id) return;
-    button.addEventListener('click', open);
-    button.hidden = false;
-  });
+  trigger.addEventListener('click', open);
   trigger.hidden = false;
   return { open, close };
 }
