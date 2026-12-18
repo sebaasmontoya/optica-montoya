@@ -1,6 +1,7 @@
 ---
-import { featuredProducts, getProductCategory, getProductImages, productCategories, products, usesGoogleCatalog } from '../data/products';
-import { catalogPrice, currency, optionId } from './catalog/catalog-query';
+import { featuredProducts, getProductCategory, productCategories, products, usesGoogleCatalog } from '../data/products';
+import { optionId } from './catalog/catalog-query';
+import ShowcaseProductCard from './catalog/ShowcaseProductCard.astro';
 
 const initialCategory = 'gafas-con-formula';
 const available = featuredProducts.filter((product) => product.available !== false);
@@ -15,24 +16,7 @@ const categories = [{ id: 'promociones', title: 'Promociones', href: promotionUr
 const defaultCategory = categories.find(({ id }) => id === initialCategory)!;
 const cards = available.flatMap((product) => {
   const tabs = categories.filter(({ members }) => members.includes(product)).map(({ id }) => id);
-  if (!tabs.length) return [];
-
-  const images = getProductImages(product);
-  const [image] = images;
-  const alternate = images.find(({ src }) => src !== image.src);
-  const price = catalogPrice(product);
-  const original = product.originalPrice;
-  const sale = product.price;
-  const hasDiscount = product.promoted && typeof sale === 'number' && sale > 0
-    && typeof original === 'number' && Number.isFinite(original) && original > sale;
-  const percentage = hasDiscount ? Math.floor((1 - sale / original) * 100 + 1e-9) : 0;
-  const badge = hasDiscount ? (percentage ? '−' + percentage + '%' : 'Menos del 1 %') : undefined;
-  const oldPrice = hasDiscount ? currency.format(original) : undefined;
-  const prefix = sale === undefined && product.demoPrice === undefined ? 'Desde ' : '';
-  const priceText = price === undefined ? 'Precio por confirmar' : prefix + currency.format(price);
-  const href = '/catalogo/' + encodeURIComponent(product.slug)
-    + '?returnTo=' + encodeURIComponent(getProductCategory(product.categoryId).href);
-  return [{ product, tabs, image, alternate, badge, oldPrice, priceText, href }];
+  return tabs.length ? [{ product, tabs }] : [];
 });
 ---
 
@@ -48,23 +32,10 @@ const cards = available.flatMap((product) => {
   </div>
   {!usesGoogleCatalog && <p class="product-note">Los datos y precios de las monturas son de muestra. Confirma disponibilidad y precios con la óptica.</p>}
   <div class="featured-products-grid" id="featured-grid">
-    {cards.map(({ product, tabs, image, alternate, badge, oldPrice, priceText, href }) => (
-        <a class="featured-card" href={href} data-tabs={tabs.join(' ')} hidden={!tabs.includes(initialCategory)}>
-          <div class="featured-image">
-            <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
-            {alternate && <img class="featured-alternate" src={alternate.src} alt="" loading="lazy" decoding="async" />}
-            {badge && <span class="featured-discount">{badge}</span>}
-          </div>
-          <div class="featured-description">
-            {product.brand && <p class="featured-brand">{product.brand}</p>}
-            <h3>{product.name}</h3>
-            <p class="featured-price">
-              <strong>{priceText}</strong>
-              {oldPrice && <s aria-label={'Precio anterior ' + oldPrice}>{oldPrice}</s>}
-              {product.priceUnit && priceText !== 'Precio por confirmar' && <small>{product.priceUnit}</small>}
-            </p>
-          </div>
-        </a>
+    {cards.map(({ product, tabs }) => (
+      <div data-tabs={tabs.join(' ')} hidden={!tabs.includes(initialCategory)}>
+        <ShowcaseProductCard product={product} />
+      </div>
     ))}
   </div>
   <p class="featured-empty" data-featured-empty role="status" hidden={defaultCategory.members.length > 0}>No hay productos destacados en esta categoría.</p>
@@ -88,30 +59,7 @@ const cards = available.flatMap((product) => {
   .product-menu button:focus-visible { outline-offset: 2px; }
   .product-note { margin: 0 0 1rem; color: var(--muted); font-size: .88rem; }
   .featured-products-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.1rem, 3vw, 2rem) clamp(.7rem, 2.4vw, 1.6rem); }
-  .featured-card { min-width: 0; display: block; color: inherit; text-decoration: none; border-radius: 1rem; }
-  .featured-card[hidden] { display: none; }
-  .featured-image { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 1.26; border-radius: 1rem; background: var(--product-mat); }
-  .featured-image img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
-  .featured-alternate { opacity: 0; background: var(--product-mat); }
-  .featured-discount { position: absolute; z-index: 1; top: .55rem; left: .55rem; padding: .2rem .46rem; border-radius: .45rem; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .75rem; }
-  .featured-description { display: grid; gap: .35rem; padding: .8rem .2rem 0; }
-  .featured-brand { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 650; overflow-wrap: anywhere; }
-  .featured-description h3 { font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.18; letter-spacing: -.03em; overflow-wrap: anywhere; }
-  .featured-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .5rem; margin: 0; font-size: .9rem; }
-  .featured-price strong { color: var(--ink); }
-  .featured-price s { color: var(--muted); font-size: .83rem; }
   .featured-empty { margin: 0; padding: 1rem 0; color: var(--muted); }
-  .featured-card:focus-visible .featured-alternate { opacity: 1; }
-  @media (hover: hover) {
-    .featured-card:hover .featured-alternate { opacity: 1; }
-    :global([data-theme='dark']) .featured-card:hover .featured-image { box-shadow: 0 0 1.35rem var(--glow); }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .featured-image { transition: box-shadow .24s ease; }
-    .featured-image img { transition: transform .28s ease, opacity .25s ease; }
-    .featured-card:focus-visible img { transform: scale(1.035); }
-    @media (hover: hover) { .featured-card:hover img { transform: scale(1.035); } }
-  }
   @media (min-width: 900px) {
     .featured-products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
@@ -121,7 +69,7 @@ const cards = available.flatMap((product) => {
   const root = document.querySelector<HTMLElement>('[data-featured-products]');
   if (root) {
     const buttons = root.querySelectorAll<HTMLButtonElement>('button[data-category]');
-    const cards = root.querySelectorAll<HTMLAnchorElement>('.featured-card');
+    const cards = root.querySelectorAll<HTMLElement>('[data-tabs]');
     const empty = root.querySelector<HTMLElement>('[data-featured-empty]');
     const catalog = root.querySelector<HTMLAnchorElement>('[data-category-cta]');
     for (const button of buttons) {
