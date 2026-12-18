@@ -1,0 +1,47 @@
+---
+import CartContents from './CartContents.astro';
+import '../drawer.css';
+---
+<dialog id="site-cart-drawer" class="cart-drawer" data-site-drawer aria-labelledby="cart-drawer-title">
+  <header>
+    <h2 id="cart-drawer-title">Tu carrito</h2>
+    <button type="button" class="cart-drawer-close" aria-label="Cerrar carrito" autofocus>×</button>
+  </header>
+  <div class="cart-drawer-body">
+    <CartContents />
+  </div>
+  <footer>
+    <button type="button" data-switch-drawer="catalog-filter-dialog" hidden>Ver filtros</button>
+    <a href="/carrito">Ver carrito completo</a>
+  </footer>
+</dialog>
+
+<style>
+  .cart-drawer[data-site-drawer] { padding:0; overflow:hidden; }
+  .cart-drawer[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+  header, footer { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.6rem 1rem; }
+  header { border-bottom:1px solid var(--line); }
+  footer { flex-wrap:wrap; border-top:1px solid var(--line); padding-bottom:max(.6rem, env(safe-area-inset-bottom)); }
+  footer a, footer button, .cart-drawer-close { min-height:44px; display:inline-grid; place-items:center; }
+  footer button, .cart-drawer-close { border:1px solid var(--line); border-radius:.55rem; background:var(--care); color:var(--ink); padding:0 .65rem; font:inherit; cursor:pointer; }
+  .cart-drawer-close { width:44px; font-size:1.4rem; }
+  .cart-drawer-body { min-height:0; padding:1rem; overflow:auto; overscroll-behavior:contain; }
+  .cart-drawer-body :global(.cart-item) { grid-template-columns:3.25rem minmax(0,1fr); gap:.6rem; }
+  .cart-drawer-body :global(.cart-item__details) { overflow-wrap:anywhere; }
+  .cart-drawer-body :global(.cart-item__controls) { grid-column:2; justify-items:start; }
+  .cart-drawer-body :global(.cart-summary) { justify-items:start; }
+  .cart-drawer-body :global(.cart-summary p) { text-align:start; }
+  .cart-drawer-body :global(.cart-summary__actions) { justify-content:start; }
+</style>
+
+<script>
+  import { registerDrawer } from '../drawer';
+  const dialog = document.querySelector<HTMLDialogElement>('#site-cart-drawer');
+  const trigger = document.querySelector<HTMLAnchorElement>('.cart-link');
+  if (dialog && trigger) {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', dialog.id);
+    const drawer = registerDrawer(dialog, trigger);
+    dialog.querySelector('.cart-drawer-close')?.addEventListener('click', drawer.close);
+  }
+</script>

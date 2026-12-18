@@ -140,11 +140,14 @@
 }
 .category-dialog-header {
   display:flex;
-  justify-content:flex-end;
+  justify-content:space-between;
+  align-items:center;
   padding:.25rem var(--filter-drawer-padding);
   border-bottom:1px solid var(--line);
 }
+.category-cart-switch { margin:0; }
 .category-dialog-close {
+  margin-inline-start:auto;
   display:grid;
   place-items:center;
   position:relative;

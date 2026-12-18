@@ -1,4 +1,5 @@
 ---
+import CartDrawer from "../components/catalog/CartDrawer.astro";
 import { business } from '../data/contact';
 import { productCategories } from '../data/products';
 import '../styles/global.css';
@@ -105,6 +106,7 @@ const year = new Date().getFullYear();
     </header>
 
     <main id="contenido" class="site-main" tabindex="-1"><slot /></main>
+    <CartDrawer />
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
