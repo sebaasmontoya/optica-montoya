@@ -14,7 +14,7 @@ const categoryFields: Record<ProductCategoryId, ReadonlyArray<readonly [string, 
 export const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
 export const optionId = (value: string) => normalize(value).replace(/\s+/g, '-');
 export const currency = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
-export const PAGE_SIZE = 9;
+export const BATCH_SIZE = 12;
 export const sorts = [
   ['default','Por defecto'],['price-asc','Precio: de menor a mayor'],['price-desc','Precio: de mayor a menor'],
 ] as const;
@@ -93,9 +93,7 @@ export function catalogState(raw: URLSearchParams, fields: CatalogFields, bounds
   }
   const sort = sorts.find(([key]) => key === raw.get('orden'))?.[0] ?? 'default';
   if (sort !== 'default') params.set('orden', sort);
-  const rawPage = raw.get('page') ?? '';
-  const page = /^\d{1,8}$/.test(rawPage) ? Math.max(1, Number(rawPage)) : 1;
-  return { params, query, facets, min, max, sort, page };
+  return { params, query, facets, min, max, sort };
 }
 
 export function selectProducts(products: Product[], categoryTitle: string, state: ReturnType<typeof catalogState>) {

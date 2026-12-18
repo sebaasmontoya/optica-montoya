@@ -1,6 +1,6 @@
 import { registerDrawer } from '../drawer';
 import type { Product } from '../../data/products';
-import { catalogState, currency, isColorField, normalize, PAGE_SIZE, selectProducts, swatch, type CatalogFields, type PriceBounds } from './catalog-query';
+import { catalogState, currency, isColorField, normalize, BATCH_SIZE, selectProducts, swatch, type CatalogFields, type PriceBounds } from './catalog-query';
 
 export function initializeCatalog(root: HTMLElement) {
   const get = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -11,7 +11,9 @@ export function initializeCatalog(root: HTMLElement) {
   const cards = new Map(Array.from(grid.querySelectorAll<HTMLElement>('[data-card]')).map(card => [card.dataset.card, card]));
   const sort = get<HTMLSelectElement>('[data-sort]');
   const chips = get('[data-chips]');
-  const pagination = get('[data-pagination]');
+  const progress = get('[data-progress]');
+  const progressStatus = get('[data-progress-status]');
+  const loadMore = get<HTMLButtonElement>('[data-load-more]');
   const count = get('[data-result-count]');
   const empty = get('[data-empty]');
   const panel = get('[data-filter-panel]');
@@ -21,6 +23,63 @@ export function initializeCatalog(root: HTMLElement) {
   const prices = Array.from(panel.querySelectorAll<HTMLInputElement>('[data-price]'));
   let state = catalogState(new URLSearchParams(location.search), fields, bounds);
 
+  let matched: Product[] = [];
+  let visible = 0;
+  let batchFrame = 0;
+  let url = location.pathname;
+  const observer = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) queueBatch();
+    })
+    : undefined;
+
+  function appendBatch() {
+    const batch = matched.slice(visible, visible + BATCH_SIZE);
+    const fragment = document.createDocumentFragment();
+    for (const { id } of batch) {
+      const card = cards.get(id);
+      if (!card) continue;
+      card.hidden = false;
+      const link = card.querySelector<HTMLAnchorElement>('a');
+      if (link) {
+        const detail = new URL(link.href);
+        detail.searchParams.set('returnTo', url);
+        link.href = detail.pathname + detail.search;
+      }
+      fragment.append(card);
+    }
+    grid.append(fragment);
+    visible += batch.length;
+    progress.hidden = matched.length <= BATCH_SIZE;
+    loadMore.hidden = visible >= matched.length;
+    if (!loadMore.hidden) observer?.observe(loadMore);
+    return batch;
+  }
+
+  function queueBatch() {
+    if (batchFrame || visible >= matched.length) return;
+    observer?.unobserve(loadMore);
+    progressStatus.textContent = 'Cargando más productos…';
+    loadMore.setAttribute('aria-disabled', 'true');
+    grid.setAttribute('aria-busy', 'true');
+    // Give the browser a frame to display the loading state before inserting cards.
+    batchFrame = requestAnimationFrame(() => {
+      batchFrame = requestAnimationFrame(() => {
+        batchFrame = 0;
+        const focused = document.activeElement === loadMore;
+        const batch = appendBatch();
+        grid.removeAttribute('aria-busy');
+        loadMore.removeAttribute('aria-disabled');
+        progressStatus.textContent = visible >= matched.length
+          ? 'Ya viste todos los productos.'
+          : 'Se cargaron ' + batch.length + ' productos más.';
+        if (focused) cards.get(batch[0]?.id)?.querySelector('a')?.focus();
+      });
+    });
+  }
+
+  loadMore.addEventListener('click', queueBatch);
+
   function makeUrl(params: URLSearchParams) {
     const query = params.toString();
     return location.pathname + (query ? '?' + query : '');
@@ -28,11 +87,8 @@ export function initializeCatalog(root: HTMLElement) {
 
   function render(raw: URLSearchParams, historyMode: 'push' | 'replace' = 'push') {
     state = catalogState(raw, fields, bounds);
-    const matched = selectProducts(items, root.dataset.title ?? '', state);
-    const pages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
-    const page = Math.min(pages, state.page);
-    if (page > 1) state.params.set('page', String(page));
-    const url = makeUrl(state.params);
+    matched = selectProducts(items, root.dataset.title ?? '', state);
+    url = makeUrl(state.params);
     if (url !== location.pathname + location.search) {
       if (historyMode === 'push') history.pushState(null, '', url);
       else history.replaceState(history.state, '', url);
@@ -45,19 +101,15 @@ export function initializeCatalog(root: HTMLElement) {
       input.value = String(isMin ? state.min : state.max);
       input.toggleAttribute('data-upper-edge', isMin && state.min === bounds?.[1]);
     });
-    const pageCards = matched.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    cards.forEach(card => { card.hidden = true; });
-    pageCards.forEach(({id}) => {
-      const card = cards.get(id);
-      if (!card) return;
-      card.hidden = false;
-      card.querySelectorAll<HTMLAnchorElement>('a').forEach(link => {
-        const detail = new URL(link.href);
-        detail.searchParams.set('returnTo', url);
-        link.href = detail.pathname + detail.search;
-      });
-      grid.append(card);
-    });
+    cancelAnimationFrame(batchFrame);
+    batchFrame = 0;
+    observer?.unobserve(loadMore);
+    grid.replaceChildren();
+    grid.removeAttribute('aria-busy');
+    loadMore.removeAttribute('aria-disabled');
+    progressStatus.textContent = '';
+    visible = 0;
+    appendBatch();
 
     count.textContent = matched.length === 1 ? '1 producto' : matched.length + ' productos';
     empty.hidden = matched.length > 0;
@@ -106,45 +158,11 @@ export function initializeCatalog(root: HTMLElement) {
     chips.hidden = facetCount === 0;
     root.querySelectorAll<HTMLButtonElement>('[data-clear]').forEach(button => { button.hidden = facetCount === 0; });
 
-    pagination.replaceChildren();
-    pagination.hidden = pages <= 1;
-    const pageLink = (number: number, label: string, text: string) => {
-      const query = new URLSearchParams(state.params);
-      if (number > 1) query.set('page', String(number));
-      else query.delete('page');
-      const link = document.createElement('a');
-      link.href = makeUrl(query);
-      link.textContent = text;
-      link.setAttribute('aria-label', label);
-      if (number === page) link.setAttribute('aria-current','page');
-      link.addEventListener('click', event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        render(query);
-        count.tabIndex = -1;
-        count.focus();
-      });
-      pagination.append(link);
-    };
-    if (pages > 1) {
-      if (page > 1) pageLink(page - 1, 'Página anterior', '‹');
-      const numbers = [...new Set([1, page - 1, page, page + 1, pages])].filter(number => number >= 1 && number <= pages).sort((a,b) => a-b);
-      numbers.forEach((number, index) => {
-        if (index && number > numbers[index - 1] + 1) {
-          const gap = document.createElement('span');
-          gap.textContent = '…';
-          gap.setAttribute('aria-hidden','true');
-          pagination.append(gap);
-        }
-        pageLink(number, 'Página ' + number, String(number));
-      });
-      if (page < pages) pageLink(page + 1, 'Página siguiente', '›');
-    }
+
   }
 
   function update(edit: (params: URLSearchParams) => void) {
     const params = new URLSearchParams(state.params);
-    params.delete('page');
     edit(params);
     render(params);
   }
