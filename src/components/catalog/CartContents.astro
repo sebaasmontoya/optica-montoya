@@ -18,21 +18,15 @@ import './catalog.css';
 
     <p class="cart-status" data-cart-status role="status" aria-live="polite"></p>
   </div>
-    <section class="cart-summary drawer-footer" data-cart-summary hidden aria-label="Resumen del carrito">
-      <p class="cart-summary__note" data-price-note>Los precios de los productos seleccionados están pendientes de confirmación.</p>
-      <p class="cart-summary__subtotal" data-cart-subtotal hidden><span>Total estimado</span><strong></strong></p>
-      <div class="cart-summary__actions">
-        <a class="drawer-primary" data-whatsapp-link target="_blank" rel="noopener noreferrer" hidden>Consultar por WhatsApp</a>
-        <button class="drawer-primary" data-whatsapp-disabled type="button" disabled>Consultar por WhatsApp</button>
-      </div>
-      <p class="cart-pending" data-whatsapp-pending hidden>El número de WhatsApp aún no está confirmado. <a href="/contacto">Ver otros canales de contacto</a>.</p>
-      <p class="cart-summary__fineprint">Revisa el borrador antes de enviarlo. Tu selección seguirá guardada.</p>
-    </section>
+  <footer class="drawer-footer" data-cart-summary hidden>
+    <a class="drawer-primary" data-whatsapp-link target="_blank" rel="noopener noreferrer" hidden>Consultar por WhatsApp</a>
+    <button class="drawer-primary" data-whatsapp-disabled type="button" disabled>Consultar por WhatsApp</button>
+  </footer>
 </div>
 
 <script>
   import type { CartEntry } from '../../data/products';
-  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, formatPrice, readCart, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
+  import { CART_KEY, CART_CHANGE_EVENT, formatPrice, readCart, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
 
   document.querySelectorAll<HTMLElement>('[data-cart-root]').forEach(initializeCart);
 
@@ -40,12 +34,9 @@ import './catalog.css';
     const list = root.querySelector<HTMLElement>('[data-cart-list]');
     const empty = root.querySelector<HTMLElement>('[data-cart-empty]');
     const summary = root.querySelector<HTMLElement>('[data-cart-summary]');
-    const subtotal = root.querySelector<HTMLElement>('[data-cart-subtotal]');
-    const priceNote = root.querySelector<HTMLElement>('[data-price-note]');
     const status = root.querySelector<HTMLElement>('[data-cart-status]');
     const waLink = root.querySelector<HTMLAnchorElement>('[data-whatsapp-link]');
     const waDisabled = root.querySelector<HTMLButtonElement>('[data-whatsapp-disabled]');
-    const waPending = root.querySelector<HTMLElement>('[data-whatsapp-pending]');
     const toolbar = root.querySelector<HTMLElement>('[data-cart-selection]');
     const selectAll = root.querySelector<HTMLInputElement>('[data-select-all]');
     const excluded = new Set<string>();
@@ -184,7 +175,7 @@ import './catalog.css';
     let previousItems: string | undefined;
 
     function renderCart() {
-      if (!root || !list || !empty || !summary || !subtotal || !waLink || !waDisabled || !waPending) return;
+      if (!list || !empty || !summary) return;
       const active = document.activeElement;
       const action = active instanceof HTMLButtonElement ? active.dataset.cartAction : undefined;
       const lineId = action ? active?.closest<HTMLElement>('[data-line-id]')?.dataset.lineId : undefined;
@@ -213,24 +204,10 @@ import './catalog.css';
     }
 
     function updateQuote(items: CartEntry[]) {
-      if (!subtotal || !waLink || !waDisabled || !waPending) return;
-      const confirmedSubtotal = cartSubtotal(items);
-      subtotal.hidden = typeof confirmedSubtotal !== 'number';
-      if (priceNote) {
-        priceNote.hidden = !subtotal.hidden;
-        priceNote.textContent = items.length
-          ? 'Los precios de los productos seleccionados están pendientes de confirmación.'
-          : 'Selecciona productos para consultar por WhatsApp.';
-      }
-      if (typeof confirmedSubtotal === 'number') {
-        const total = subtotal.querySelector('strong');
-        if (total) total.textContent = formatPrice(confirmedSubtotal);
-      }
-
+      if (!waLink || !waDisabled) return;
       const url = whatsappDraftUrl(root.dataset.whatsapp, items);
       waLink.hidden = !url;
       waDisabled.hidden = Boolean(url);
-      waPending.hidden = Boolean(root.dataset.whatsapp);
       if (url) waLink.href = url;
       else waLink.removeAttribute('href');
 
