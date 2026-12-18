@@ -35,7 +35,6 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
     </nav>
     <section class="category-results" aria-label="Resultados">
       <p class="category-result-status" data-result-count role="status">{formatCount(items.length)}</p>
-      <ul class="category-chips" aria-label="Filtros activos" data-chips hidden></ul>
       {usesDemoPrices && <p class="category-note">Los precios de muestra son orientativos. Confirma el precio con la óptica al cotizar.</p>}
       <div class="category-controls">
         <button class="category-filter-trigger" type="button" data-open-filters hidden aria-haspopup="dialog" aria-controls="catalog-filter-dialog"><span class="category-filter-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg></span><span>Filtros</span><span data-filter-count></span></button>
@@ -43,6 +42,7 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
           <select data-sort>{sorts.map(([value,label]) => <option value={value}>{label}</option>)}</select>
         </label>
       </div>
+      <ul class="category-chips" aria-label="Filtros activos" data-chips hidden></ul>
       <div class="category-grid" data-product-grid>
         {items.map((product, index) => (
           <div data-card={product.id} hidden={index >= PAGE_SIZE}><ShowcaseProductCard product={product} showAvailability /></div>
@@ -58,7 +58,9 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
     <dialog class="category-dialog" data-site-drawer data-drawer-mobile-left id="catalog-filter-dialog" aria-label="Filtros del catálogo">
       <button type="button" class="category-plain" data-close-filters autofocus>Cerrar filtros</button>
       <CatalogFilters fields={fields} bounds={bounds} />
-      <button type="button" class="catalog-button" data-close-filters>Ver resultados</button>
+      <footer class="category-dialog-actions">
+        <button type="button" class="category-results-action" data-close-filters>Ver resultados</button>
+      </footer>
     </dialog>
   </div>
 </Layout>

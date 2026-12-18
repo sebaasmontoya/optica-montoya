@@ -73,11 +73,15 @@ export function initializeCatalog(root: HTMLElement) {
         icon.setAttribute('aria-hidden', 'true');
         if (color) icon.style.background = color;
         else icon.textContent = '?';
-        button.title = label;
-        button.append(icon, '×');
-      } else {
-        button.textContent = label + ' ×';
+        button.append(icon);
       }
+      const name = document.createElement('span');
+      name.textContent = label;
+      const action = document.createElement('span');
+      action.className = 'category-chip-remove';
+      action.setAttribute('aria-hidden', 'true');
+      action.textContent = 'Quitar';
+      button.append(name, action);
       button.setAttribute('aria-label', 'Quitar filtro: ' + label);
       button.onclick = () => {
         update(params => value ? params.delete(key, value) : params.delete(key));
