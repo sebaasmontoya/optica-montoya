@@ -54,9 +54,9 @@ const href = '/catalogo/' + encodeURIComponent(product.slug)
   .showcase-brand {
     justify-self: start;
     max-width: 100%;
-    padding: .12rem .48rem;
+    padding: .12rem .56rem;
     border: 1px solid var(--line);
-    border-radius: .4rem;
+    border-radius: 999px;
     background: var(--surface);
   }
   .showcase-price { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .4rem; margin: 0; font-size: .9rem; }
@@ -65,12 +65,19 @@ const href = '/catalogo/' + encodeURIComponent(product.slug)
   .showcase-discount {
     padding: .12rem .75rem .12rem .38rem;
     clip-path: polygon(0 0, calc(100% - .38rem) 0, 100% 50%, calc(100% - .38rem) 100%, 0 100%);
-    border-radius: .22rem 0 0 .22rem;
-    background: #166534;
-    color: #fff;
+    border-radius: 999px 0 0 999px;
+    background: linear-gradient(150deg, rgb(222 252 231 / .78), rgb(134 239 172 / .52));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .85), inset 0 0 0 1px rgb(22 101 52 / .13);
+    backdrop-filter: blur(6px);
+    color: #14532d;
     font-size: .72rem;
     font-weight: 750;
     white-space: nowrap;
+  }
+  :global([data-theme='dark']) .showcase-discount {
+    background: linear-gradient(150deg, rgb(34 109 70 / .84), rgb(20 83 45 / .62));
+    box-shadow: inset 0 1px 0 rgb(220 252 231 / .25), inset 0 0 0 1px rgb(134 239 172 / .22);
+    color: #dcfce7;
   }
   @media (max-width: 640px) {
     .showcase-price { column-gap: .16rem; font-size: .82rem; }
