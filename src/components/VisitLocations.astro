@@ -43,8 +43,9 @@ const { id } = Astro.props;
     {locations.map((location) => (
       <div data-pin-popover hidden>
         <figure class="visit-pin-preview">
-          <img src="/images/nosotros/optical-shop-small.webp" alt="" width="224" height="126" loading="lazy" />
-          <figcaption><strong>Óptica Montoya {location.name}</strong><span>Foto de referencia</span></figcaption>
+          <button class="visit-pin-close" type="button" aria-label="Cerrar información de la sede">×</button>
+          <img src="/images/nosotros/optical-shop-small.webp" alt="Imagen ilustrativa de una óptica" width="224" height="126" loading="lazy" />
+          <figcaption><strong>Óptica Montoya {location.name}</strong><span>{location.address} · {location.city}</span></figcaption>
         </figure>
       </div>
     ))}
@@ -95,12 +96,28 @@ const { id } = Astro.props;
   .visit-map-placeholder { align-self: center; justify-self: center; max-width: 27ch; padding: 1rem; text-align: center; }
   .visit-map-caption { margin: 0; padding: .75rem 1rem; font-size: .85rem; background: var(--surface); }
 
-  .visit-pin-preview { width: 14rem; margin: 0; color: var(--ink); background: var(--surface); font: 400 .875rem/1.4 "DM Sans Variable", sans-serif; }
-  .visit-pin-preview img { width: 100%; height: 7.875rem; object-fit: cover; border-radius: .5rem; }
-  .visit-pin-preview figcaption { display: grid; gap: .2rem; padding: .55rem .35rem .35rem; }
+  .visit-pin-preview { position: relative; width: 14rem; margin: 0; color: var(--ink); background: var(--surface); font: 400 .875rem/1.4 "DM Sans Variable", sans-serif; }
+  .visit-pin-preview img { width: 100%; height: 7.875rem; object-fit: cover; display: block; }
+  .visit-pin-preview figcaption { display: grid; gap: .2rem; padding: .65rem .8rem .75rem; }
   .visit-pin-preview figcaption span { color: var(--muted); font-size: .75rem; }
   .visit-map :global(.gm-style-iw-c), .visit-map :global(.gm-style-iw-tc::after) { background: var(--surface); }
-  .visit-map :global(.gm-ui-hover-effect span) { background-color: var(--ink); }
+  .visit-map :global(.gm-style-iw-c) { padding: 0 !important; }
+  .visit-map :global(.gm-style-iw-d) { overflow: auto !important; background: var(--surface); }
+  .visit-pin-close {
+    position: absolute;
+    inset: .4rem .4rem auto auto;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    font: 1.35rem/1 sans-serif;
+  }
+  .visit-pin-close:focus-visible { outline-offset: 1px; }
 
   @media (min-width: 900px) {
     .visit-mobile-directions { display: none; }
@@ -138,7 +155,7 @@ const { id } = Astro.props;
   };
   type MapsWindow = Window & {
     google?: { maps: { Size: new (width: number, height: number) => object;
-      InfoWindow: new (options: { pixelOffset: object; maxWidth: number; disableAutoPan: boolean }) => {
+      InfoWindow: new (options: { pixelOffset: object; maxWidth: number; disableAutoPan: boolean; headerDisabled: boolean }) => {
         setOptions(options: { ariaLabel: string }): void;
         setContent(content: Node): void;
         setPosition(position: Location['position']): void;
@@ -209,14 +226,19 @@ const { id } = Astro.props;
             const marker = map.data.add({ geometry: first.position });
             let selected = first;
             let selectedIndex = 0;
-            const popover = new maps.InfoWindow({ pixelOffset: new maps.Size(0, -35), maxWidth: 260, disableAutoPan: true });
+            const popover = new maps.InfoWindow({ pixelOffset: new maps.Size(0, -35), maxWidth: 260, disableAutoPan: true, headerDisabled: true });
             closePopover = () => popover.close();
             let popoverOpen = false;
             popover.addListener('close', () => { popoverOpen = false; });
             const openPopover = () => {
               const template = templates[selectedIndex];
               popover.setOptions({ ariaLabel: template.querySelector('strong')?.textContent ?? selected.label });
-              popover.setContent(template.firstElementChild!.cloneNode(true));
+              const preview = template.firstElementChild!.cloneNode(true) as HTMLElement;
+              preview.querySelector('button')?.addEventListener('click', () => {
+                closePopover?.();
+                buttons[selectedIndex].focus({ preventScroll: true });
+              });
+              popover.setContent(preview);
               popover.setPosition(selected.position);
               popover.open({ map, shouldFocus: false });
               popoverOpen = true;
