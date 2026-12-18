@@ -157,16 +157,42 @@ const year = new Date().getFullYear();
         themeToggle.setAttribute('aria-pressed', String(dark));
       }
 
-      setTheme(root.dataset.theme ?? 'light');
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let requestedTheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+      let themeTransition: ViewTransition | undefined;
+
+      setTheme(requestedTheme);
       themeToggle.addEventListener('click', () => {
-        const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        setTheme(theme);
-        try { localStorage.setItem('montoya-theme', theme); } catch {}
+        const next = requestedTheme === 'dark' ? 'light' : 'dark';
+        requestedTheme = next;
+        try { localStorage.setItem('montoya-theme', next); } catch {}
+
+        if (themeTransition || reduceMotion.matches || !document.startViewTransition) {
+          themeTransition?.skipTransition();
+          themeTransition = undefined;
+          delete root.dataset.themeSweep;
+          setTheme(next);
+          return;
+        }
+
+        root.dataset.themeSweep = next;
+        const transition = document.startViewTransition(() => {
+          if (themeTransition === transition) setTheme(next);
+        });
+        themeTransition = transition;
+
+        const finish = () => {
+          if (themeTransition !== transition) return;
+          themeTransition = undefined;
+          delete root.dataset.themeSweep;
+        };
+        void transition.finished.then(finish, finish);
       });
 
       systemTheme.addEventListener('change', () => {
         try { if (localStorage.getItem('montoya-theme')) return; } catch {}
-        setTheme(systemTheme.matches ? 'dark' : 'light');
+        requestedTheme = systemTheme.matches ? 'dark' : 'light';
+        setTheme(requestedTheme);
       });
 
       function setCatalog(open: boolean) {
@@ -209,6 +235,7 @@ const year = new Date().getFullYear();
 
       document.addEventListener('pointerdown', (event) => {
         const target = event.target as Node;
+        if (themeToggle.contains(target)) return;
         if (!catalog.contains(target)) setCatalog(false);
         if (!nav.contains(target) && !mobileToggle.contains(target)) setMobile(false);
       });
