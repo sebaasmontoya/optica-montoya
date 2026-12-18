@@ -171,6 +171,7 @@ for (const [index, [tab, [categoryId, folderName]]] of Object.entries(tabs).entr
     published.push({
       item, id, slug, name, categoryId, location, available, featured, promoted,
       price: promoted ? offer : regularPrice,
+      originalPrice: promoted ? regularPrice : undefined,
       photos: productPhotos(files, id, folderName),
     });
   }
@@ -178,7 +179,7 @@ for (const [index, [tab, [categoryId, folderName]]] of Object.entries(tabs).entr
 
 await mkdir(imageDirectory, { recursive: true });
 const downloaded = new Set();
-for (const { item, id, slug, name, categoryId, location, photos, price, available, promoted, featured } of published) {
+for (const { item, id, slug, name, categoryId, location, photos, price, originalPrice, available, promoted, featured } of published) {
   const images = [];
   for (const [index, { file }] of photos.entries()) {
     const fileName = file.md5Checksum + imageExtensions[file.mimeType];
@@ -206,7 +207,7 @@ for (const { item, id, slug, name, categoryId, location, photos, price, availabl
   products.push({
     id, slug, name, categoryId, summary: description, description: description || undefined,
     image: cover.src, imageAlt: cover.alt, images, brand: item.Marca || undefined,
-    price, available, promoted, featured, attributes,
+    price, originalPrice, available, promoted, featured, attributes,
   });
 }
 

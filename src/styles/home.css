@@ -173,8 +173,6 @@
   .optical-scene { margin-top: 0; }
 }
 
-.product-section .section-heading { justify-content: center; text-align: center; }
-.product-catalog-action { display: flex; justify-content: flex-start; }
 
 .glasses-credit {
   grid-column: 1 / -1;
