@@ -1,12 +1,13 @@
 ---
 import BranchChooser from '../BranchChooser.astro';
 import './catalog.css';
+import '../drawer.css';
+
+const { view = 'drawer' } = Astro.props as { view?: 'page' | 'drawer' };
+const pageView = view === 'page';
+const chooserId = view + '-cart-branch-chooser';
 ---
-<div data-cart-root>
-  <div class="cart-selection" data-cart-selection hidden>
-    <label><input type="checkbox" data-select-all /> Seleccionar todo</label>
-    <button class="cart-bulk-delete" type="button" data-remove-selected hidden>Eliminar</button>
-  </div>
+<div class:list={['cart-contents', pageView ? 'cart-contents--page' : 'cart-contents--drawer']} data-cart-root>
   <div class="cart-drawer-body">
     <section class="cart-empty" data-cart-empty hidden>
       <p class="catalog-kicker">Una selección a tu medida</p>
@@ -19,17 +20,59 @@ import './catalog.css';
 
     <p class="cart-status" data-cart-status role="status" aria-live="polite"></p>
   </div>
-  <footer class="drawer-footer" data-cart-summary hidden>
-    <p class="cart-drawer-total" role="status"><span>Total</span><strong data-cart-total></strong></p>
-    <button class="drawer-primary" data-cart-whatsapp type="button" aria-haspopup="dialog" aria-controls="cart-branch-chooser" disabled>Selecciona los productos</button>
-  </footer>
-  <BranchChooser id="cart-branch-chooser" />
+  <section class:list={['cart-purchase-summary', !pageView && 'drawer-footer']} data-cart-summary hidden aria-label="Resumen de la compra">
+    {pageView && <h2>Resumen de la compra</h2>}
+    {pageView && <p class="cart-summary-line"><span>Productos</span><strong data-cart-count></strong></p>}
+    <p class="cart-summary-line cart-summary-total" role="status"><span>Total</span><strong data-cart-total></strong></p>
+    <button class="drawer-primary" data-cart-whatsapp type="button" aria-haspopup="dialog" aria-controls={chooserId}>Consultar por WhatsApp</button>
+    {!pageView && <a class="cart-page-link" href="/carrito">Ver carrito</a>}
+  </section>
+  <BranchChooser id={chooserId} />
 </div>
+
+<style>
+  .cart-contents--drawer { display:grid; grid-template-rows:minmax(0,1fr) auto; min-height:0; }
+  .cart-contents--drawer .cart-drawer-body { min-height:0; padding:0 1rem 1rem; overflow:auto; overscroll-behavior:contain; }
+  .cart-contents--drawer .cart-empty { margin-top:1rem; }
+  .cart-contents--page { display:grid; gap:clamp(1.25rem, 4vw, 3rem); align-items:start; }
+  .cart-contents--page .cart-purchase-summary {
+    padding:1.25rem;
+    border:1px solid var(--line);
+    border-radius:.85rem;
+    background:var(--surface);
+  }
+  .cart-purchase-summary h2 { font-size:1.4rem; margin-bottom:1rem; }
+  .cart-purchase-summary .drawer-primary { text-align:center; }
+  .cart-summary-line { display:flex; justify-content:space-between; gap:.75rem; margin:.5rem 0; }
+  .cart-summary-total { font-weight:750; margin-bottom:.8rem; }
+  .cart-contents--page .cart-summary-total { padding-top:.65rem; border-top:1px solid var(--line); }
+  .cart-page-link { display:grid; place-items:center; min-height:44px; margin-top:.35rem; color:var(--accent); font-weight:700; }
+  .cart-contents :global(.cart-item) { grid-template-columns:clamp(3.5rem, 10vw, 7rem) minmax(0,1fr); gap:.6rem .85rem; align-items:start; }
+  .cart-contents--drawer :global(.cart-item) { grid-template-columns:3.5rem minmax(0,1fr); }
+  .cart-contents :global(.cart-item__metadata) { min-width:0; font-size:.85rem; color:var(--muted); overflow-wrap:anywhere; }
+  .cart-contents :global(.cart-item__metadata p) { margin:.1rem 0; }
+  .cart-contents :global(.cart-item__details) { overflow-wrap:anywhere; }
+  .cart-contents :global(.cart-item__bottom) { grid-column:2; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.5rem; }
+  .cart-contents :global(.cart-item__name-price) { flex:1; min-width:0; }
+  .cart-contents :global(.cart-item__name-price .cart-item__price) { margin:.2rem 0 0 !important; }
+  .cart-contents :global(.cart-item__title) { display:flex; align-items:start; gap:.25rem; }
+  .cart-contents :global(.cart-item__title h3) { font-size:1.1rem; letter-spacing:-.02em; }
+  .cart-contents :global(.cart-item__delete) { display:grid; place-items:center; flex:0 0 44px; height:44px; padding:0; border:0; border-radius:.5rem; background:transparent; color:var(--muted); cursor:pointer; }
+  .cart-contents :global(.cart-item__delete:hover) { background:var(--care); color:var(--ink); }
+  .cart-contents :global(.cart-item__controls) { grid-column:auto; display:grid; justify-items:end; }
+  @media (min-width: 800px) {
+    .cart-contents--page { grid-template-columns:minmax(0, 1fr) minmax(16rem, 22rem); }
+    .cart-contents--page:has([data-cart-summary][hidden]) { grid-template-columns:minmax(0,1fr); }
+  }
+  @media (max-width: 640px) {
+    .cart-contents :global(.cart-item__bottom) { grid-template-columns:minmax(0,1fr); }
+  }
+</style>
 
 <script>
   import { bindBranchChooser } from '../branch-chooser';
   import type { CartEntry } from '../../data/products';
-  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, formatPrice, readCart, removeCartLines, removeFromCart, setCartQuantity, formatWhatsappMessage } from './cart-store';
+  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, formatPrice, readCart, removeFromCart, setCartQuantity, formatWhatsappMessage } from './cart-store';
 
   document.querySelectorAll<HTMLElement>('[data-cart-root]').forEach(initializeCart);
 
@@ -38,34 +81,14 @@ import './catalog.css';
     const empty = root.querySelector<HTMLElement>('[data-cart-empty]');
     const summary = root.querySelector<HTMLElement>('[data-cart-summary]');
     const status = root.querySelector<HTMLElement>('[data-cart-status]');
-    const chooser = root.querySelector<HTMLDialogElement>('#cart-branch-chooser');
+    const chooser = root.querySelector<HTMLDialogElement>('[data-branch-chooser]');
     const whatsapp = root.querySelector<HTMLButtonElement>('[data-cart-whatsapp]');
     const total = root.querySelector<HTMLElement>('[data-cart-total]');
-    const selected = new Set<string>();
-    const selectedItems = () => readCart().filter(item => selected.has(item.lineId));
-    if (chooser && whatsapp) {
-      bindBranchChooser(chooser, whatsapp, () => formatWhatsappMessage(selectedItems()));
-    }
-    const toolbar = root.querySelector<HTMLElement>('[data-cart-selection]');
-    const selectAll = root.querySelector<HTMLInputElement>('[data-select-all]');
-    const removeSelected = root.querySelector<HTMLButtonElement>('[data-remove-selected]');
-
-    function updateSelection() {
-      const checkboxes = root.querySelectorAll<HTMLInputElement>('[data-select-item]');
-      for (const checkbox of checkboxes) checkbox.checked = selected.has(checkbox.value);
-      if (selectAll) {
-        selectAll.checked = checkboxes.length > 0 && selected.size === checkboxes.length;
-        selectAll.indeterminate = selected.size > 0 && selected.size < checkboxes.length;
-      }
-      if (removeSelected) removeSelected.hidden = selected.size === 0;
-      const items = selectedItems();
-      const amount = items.length === 0 ? 0 : cartSubtotal(items);
-      if (total) total.textContent = amount === undefined ? 'Por confirmar' : formatPrice(amount);
-      if (whatsapp) {
-        whatsapp.disabled = items.length === 0;
-        whatsapp.textContent = whatsapp.disabled ? 'Selecciona los productos' : 'Continuar';
-      }
-    }
+    const itemCount = root.querySelector<HTMLElement>('[data-cart-count]');
+    if (chooser && whatsapp) bindBranchChooser(chooser, whatsapp, () => {
+      const items = readCart();
+      return items.length ? formatWhatsappMessage(items) : undefined;
+    });
 
     function textElement(tag: string, className: string, text: string) {
       const element = document.createElement(tag);
@@ -84,21 +107,6 @@ import './catalog.css';
       article.className = 'cart-item';
       article.dataset.lineId = item.lineId;
       article.setAttribute("role", "listitem");
-
-      const selection = document.createElement('label');
-      selection.className = 'cart-item__selection';
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.value = item.lineId;
-      checkbox.dataset.selectItem = '';
-      checkbox.setAttribute('aria-label', 'Seleccionar ' + item.name + (item.variantName ? ', ' + item.variantName : ''));
-      checkbox.addEventListener('change', () => {
-        if (checkbox.checked) selected.add(item.lineId);
-        else selected.delete(item.lineId);
-        updateSelection();
-      });
-      selection.append(checkbox);
-      article.append(selection);
 
       const image = document.createElement('img');
       image.className = 'cart-item__image';
@@ -184,19 +192,16 @@ import './catalog.css';
     function renderCart() {
       if (!list || !empty || !summary) return;
       const active = document.activeElement;
-      const action = active instanceof HTMLButtonElement ? active.dataset.cartAction : undefined;
+      const action = active instanceof HTMLButtonElement && root.contains(active) ? active.dataset.cartAction : undefined;
       const lineId = action ? active?.closest<HTMLElement>('[data-line-id]')?.dataset.lineId : undefined;
       const items = readCart();
       const serialized = JSON.stringify(items);
       if (serialized === previousItems) return;
       previousItems = serialized;
-      const currentIds = new Set(items.map(item => item.lineId));
-      for (const id of selected) {
-        if (!currentIds.has(id)) selected.delete(id);
-      }
       list.replaceChildren(...items.map(renderItem));
-      if (toolbar) toolbar.hidden = items.length === 0;
-      updateSelection();
+      const amount = cartSubtotal(items);
+      if (total) total.textContent = amount === undefined ? 'Por confirmar' : formatPrice(amount);
+      if (itemCount) itemCount.textContent = String(items.reduce((quantity, item) => quantity + item.quantity, 0));
       empty.hidden = items.length > 0;
       summary.hidden = items.length === 0;
 
@@ -209,20 +214,6 @@ import './catalog.css';
         (preferred ?? fallback)?.focus({ preventScroll: true });
       }
     }
-
-    selectAll?.addEventListener('change', () => {
-      selected.clear();
-      if (selectAll.checked) {
-        root.querySelectorAll<HTMLInputElement>('[data-select-item]').forEach(checkbox => selected.add(checkbox.value));
-      }
-      updateSelection();
-    });
-
-    removeSelected?.addEventListener('click', () => {
-      const saved = removeCartLines(selected);
-      renderAfterChange(saved, 'Se eliminaron los productos seleccionados.');
-      if (saved) (toolbar?.hidden ? empty?.querySelector('a') : selectAll)?.focus({ preventScroll: true });
-    });
 
     window.addEventListener('storage', (event) => {
       if (event.key === CART_KEY || event.key === null) renderCart();

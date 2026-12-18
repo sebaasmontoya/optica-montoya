@@ -163,10 +163,6 @@ export function removeFromCart(lineId: string) {
   return writeCart(readCart().filter((item) => item.lineId !== lineId));
 }
 
-export function removeCartLines(lineIds: ReadonlySet<string>) {
-  return writeCart(readCart().filter(item => !lineIds.has(item.lineId)));
-}
-
 export function clearCart() {
   return writeCart([]);
 }

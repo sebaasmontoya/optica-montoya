@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+import CartContents from '../components/catalog/CartContents.astro';
+---
+
+<Layout title="Tu carrito | Óptica Montoya" description="Revisa los productos de tu carrito y consulta con Óptica Montoya.">
+  <div class="wrap purchase-page">
+    <h1>Tu carrito</h1>
+    <CartContents view="page" />
+  </div>
+</Layout>
+
+<style>
+  .purchase-page { padding-block:clamp(2rem, 6vw, 5rem); }
+  h1 { margin-bottom:clamp(1.25rem, 4vw, 2.5rem); }
+</style>
