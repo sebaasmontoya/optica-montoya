@@ -6,6 +6,7 @@ import './catalog.css';
   <div class="cart-drawer-body">
     <div class="cart-selection" data-cart-selection hidden>
       <label><input type="checkbox" data-select-all /> Seleccionar todo</label>
+      <button class="cart-bulk-delete" type="button" data-remove-selected hidden>Eliminar</button>
     </div>
     <section class="cart-empty" data-cart-empty hidden>
       <p class="catalog-kicker">Una selección a tu medida</p>
@@ -26,7 +27,7 @@ import './catalog.css';
 
 <script>
   import type { CartEntry } from '../../data/products';
-  import { CART_KEY, CART_CHANGE_EVENT, formatPrice, readCart, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
+  import { CART_KEY, CART_CHANGE_EVENT, formatPrice, readCart, removeCartLines, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
 
   document.querySelectorAll<HTMLElement>('[data-cart-root]').forEach(initializeCart);
 
@@ -39,20 +40,18 @@ import './catalog.css';
     const waDisabled = root.querySelector<HTMLButtonElement>('[data-whatsapp-disabled]');
     const toolbar = root.querySelector<HTMLElement>('[data-cart-selection]');
     const selectAll = root.querySelector<HTMLInputElement>('[data-select-all]');
-    const excluded = new Set<string>();
+    const removeSelected = root.querySelector<HTMLButtonElement>('[data-remove-selected]');
+    const selected = new Set<string>();
 
     function updateSelection() {
       const checkboxes = root.querySelectorAll<HTMLInputElement>('[data-select-item]');
-      const items = readCart().filter(item => !excluded.has(item.lineId));
-      for (const checkbox of checkboxes) checkbox.checked = !excluded.has(checkbox.value);
+      for (const checkbox of checkboxes) checkbox.checked = selected.has(checkbox.value);
       if (selectAll) {
-        selectAll.checked = checkboxes.length > 0 && items.length === checkboxes.length;
-        selectAll.indeterminate = items.length > 0 && items.length < checkboxes.length;
+        selectAll.checked = checkboxes.length > 0 && selected.size === checkboxes.length;
+        selectAll.indeterminate = selected.size > 0 && selected.size < checkboxes.length;
       }
-      updateQuote(items);
+      if (removeSelected) removeSelected.hidden = selected.size === 0;
     }
-
-    const attributeLabels: Record<string, string> = { color: 'Color', tamano: 'Tamaño', unidades: 'Lentes por caja' };
 
     function textElement(tag: string, className: string, text: string) {
       const element = document.createElement(tag);
@@ -80,8 +79,8 @@ import './catalog.css';
       checkbox.dataset.selectItem = '';
       checkbox.setAttribute('aria-label', 'Seleccionar ' + item.name + (item.variantName ? ', ' + item.variantName : ''));
       checkbox.addEventListener('change', () => {
-        if (checkbox.checked) excluded.delete(item.lineId);
-        else excluded.add(item.lineId);
+        if (checkbox.checked) selected.add(item.lineId);
+        else selected.delete(item.lineId);
         updateSelection();
       });
       selection.append(checkbox);
@@ -100,28 +99,8 @@ import './catalog.css';
       title.className = 'cart-item__title';
       title.append(textElement('h3', '', item.name));
       details.append(title);
-      const facts = [
-        ['Marca', item.brand],
-        ['Referencia', item.reference],
-        ['SKU', item.sku],
-        ['Variante', item.variantName],
-        ['Presentación', item.priceUnit],
-        ...Object.entries(item.variantAttributes ?? {}).map(([key, value]) => [
-          attributeLabels[key] ?? key.replaceAll('-', ' '),
-          Array.isArray(value) ? value.join(', ') : value,
-        ]),
-        ...Object.entries(item.selections),
-      ];
-      for (const [label, value] of facts) {
-        if (value) details.append(textElement('p', '', label + ': ' + value));
-      }
-      if (typeof item.price === 'number') {
-        const unit = item.priceScope === 'frame' ? 'Precio por montura' : 'Precio unitario';
-        details.append(textElement('p', 'cart-item__price', unit + ': ' + formatPrice(item.price)));
-        details.append(textElement('p', '', 'Subtotal: ' + formatPrice(item.price * item.quantity)));
-      } else {
-        details.append(textElement('p', 'cart-item__price', 'Precio por confirmar'));
-      }
+      const price = typeof item.price === 'number' ? formatPrice(item.price) : 'Precio por confirmar';
+      details.append(textElement('p', 'cart-item__price', price));
       article.append(details);
 
       const controls = document.createElement('div');
@@ -168,7 +147,16 @@ import './catalog.css';
         renderAfterChange(removeFromCart(item.lineId), item.name + ' se quitó del carrito.');
       });
       title.append(remove);
-      article.append(controls);
+      details.append(controls);
+
+      const metadata = document.createElement('div');
+      metadata.className = 'cart-item__metadata';
+      const color = Object.entries(item.selections)
+        .find(([key]) => /^color(?: de preferencia(?: \(referencia\))?)?$/i.test(key))?.[1]
+        ?? item.variantAttributes?.color ?? item.attributes?.color;
+      if (item.brand) metadata.append(textElement('p', '', 'Marca: ' + item.brand));
+      if (color) metadata.append(textElement('p', '', 'Color: ' + (Array.isArray(color) ? color.join(', ') : color)));
+      if (metadata.childElementCount) article.append(metadata);
       return article;
     }
 
@@ -184,14 +172,15 @@ import './catalog.css';
       if (serialized === previousItems) return;
       previousItems = serialized;
       const currentIds = new Set(items.map(item => item.lineId));
-      for (const id of excluded) {
-        if (!currentIds.has(id)) excluded.delete(id);
+      for (const id of selected) {
+        if (!currentIds.has(id)) selected.delete(id);
       }
       list.replaceChildren(...items.map(renderItem));
       if (toolbar) toolbar.hidden = items.length === 0;
       updateSelection();
       empty.hidden = items.length > 0;
       summary.hidden = items.length === 0;
+      updateQuote(items);
 
       if (lineId && action) {
         const row = Array.from(list.children).find((child) => (child as HTMLElement).dataset.lineId === lineId);
@@ -214,11 +203,17 @@ import './catalog.css';
     }
 
     selectAll?.addEventListener('change', () => {
-      excluded.clear();
-      if (!selectAll.checked) {
-        root.querySelectorAll<HTMLInputElement>('[data-select-item]').forEach(checkbox => excluded.add(checkbox.value));
+      selected.clear();
+      if (selectAll.checked) {
+        root.querySelectorAll<HTMLInputElement>('[data-select-item]').forEach(checkbox => selected.add(checkbox.value));
       }
       updateSelection();
+    });
+
+    removeSelected?.addEventListener('click', () => {
+      const saved = removeCartLines(selected);
+      renderAfterChange(saved, 'Se eliminaron los productos seleccionados.');
+      if (saved) (toolbar?.hidden ? empty?.querySelector('a') : selectAll)?.focus({ preventScroll: true });
     });
 
     window.addEventListener('storage', (event) => {

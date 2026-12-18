@@ -4,7 +4,12 @@ import CartContents from './CartContents.astro';
 import '../drawer.css';
 ---
 <dialog id="site-cart-drawer" class="cart-drawer" data-site-drawer aria-labelledby="cart-drawer-title">
-  <DrawerHeader title="Tu carrito" titleId="cart-drawer-title" closeLabel="Cerrar carrito" />
+  <DrawerHeader title="Tu carrito" titleId="cart-drawer-title" closeLabel="Cerrar carrito">
+    <svg slot="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 4h2l2.1 11.1a2 2 0 0 0 1.6 1.9h7.8a2 2 0 0 0 1.9-1.4L21 8H6" />
+      <circle cx="10" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
+    </svg>
+  </DrawerHeader>
   <CartContents />
 </dialog>
 
@@ -19,10 +24,23 @@ import '../drawer.css';
   .cart-drawer :global(.cart-item__selection) { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; cursor:pointer; }
   .cart-drawer :global(.cart-item__selection) { justify-content:center; }
   .cart-drawer :global(input[type="checkbox"]) { width:1.1rem; height:1.1rem; accent-color:var(--accent); }
-  .cart-drawer :global(.cart-remove:disabled) { color:var(--muted); cursor:default; }
+  .cart-drawer :global(.cart-bulk-delete) {
+    min-height:44px;
+    padding:0 .8rem;
+    border:0;
+    border-radius:.5rem;
+    background:#a61b1b;
+    color:#fff;
+    font:inherit;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .cart-drawer :global(.cart-item__metadata) { grid-column:2 / -1; font-size:.85rem; color:var(--muted); overflow-wrap:anywhere; }
+  .cart-drawer :global(.cart-item__metadata p) { margin:.1rem 0; }
+  .cart-drawer :global(.cart-item__selection) { grid-row:1 / span 2; }
   .cart-drawer :global(.cart-item) { grid-template-columns:44px 3rem minmax(0,1fr); gap:.35rem; align-items:start; }
   .cart-drawer :global(.cart-item__details) { overflow-wrap:anywhere; }
-  .cart-drawer :global(.cart-item__controls) { grid-column:3; justify-items:start; }
+  .cart-drawer :global(.cart-item__controls) { justify-items:start; margin-block-start:.35rem; }
   .cart-drawer :global(.cart-item__title) { display:flex; align-items:start; gap:.25rem; }
   .cart-drawer :global(.cart-item__title h3) { flex:1; font-size:1rem; letter-spacing:-.02em; }
   .cart-drawer :global(.cart-item__delete) { display:grid; place-items:center; flex:0 0 44px; height:44px; padding:0; border:0; border-radius:.5rem; background:transparent; color:var(--muted); cursor:pointer; }
