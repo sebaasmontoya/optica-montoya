@@ -3,6 +3,11 @@ import { business } from '../../data/contact';
 import './catalog.css';
 ---
 <div data-cart-root data-whatsapp={business.whatsapp ?? ''}>
+  <div class="cart-drawer-body">
+    <div class="cart-selection" data-cart-selection hidden>
+      <label><input type="checkbox" data-select-all /> Seleccionar todo</label>
+      <button class="cart-remove" type="button" data-remove-selected disabled>Quitar seleccionados</button>
+    </div>
     <section class="cart-empty" data-cart-empty hidden>
       <p class="catalog-kicker">Una selección a tu medida</p>
       <h2>Tu carrito está vacío.</h2>
@@ -12,23 +17,23 @@ import './catalog.css';
 
     <div class="cart-list" data-cart-list role="list" aria-label="Productos en el carrito"></div>
 
+    <p class="cart-status" data-cart-status role="status" aria-live="polite"></p>
+  </div>
     <section class="cart-summary" data-cart-summary hidden aria-label="Resumen del carrito">
       <p class="cart-summary__note" data-price-note>Los precios de los productos seleccionados están pendientes de confirmación.</p>
       <p class="cart-summary__subtotal" data-cart-subtotal hidden><span>Total estimado</span><strong></strong></p>
       <div class="cart-summary__actions">
         <a class="catalog-button" data-whatsapp-link target="_blank" rel="noopener noreferrer" hidden>Consultar por WhatsApp</a>
         <button class="catalog-button" data-whatsapp-disabled type="button" disabled>Consultar por WhatsApp</button>
-        <button class="cart-clear" data-clear-cart type="button">Vaciar carrito</button>
       </div>
       <p class="cart-pending" data-whatsapp-pending hidden>El número de WhatsApp aún no está confirmado. <a href="/contacto">Ver otros canales de contacto</a>.</p>
       <p class="cart-summary__fineprint">Revisa el borrador antes de enviarlo. Tu selección seguirá guardada.</p>
     </section>
-    <p class="cart-status" data-cart-status role="status" aria-live="polite"></p>
 </div>
 
 <script>
   import type { CartEntry } from '../../data/products';
-  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, clearCart, formatPrice, readCart, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
+  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, formatPrice, readCart, removeCartLines, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
 
   document.querySelectorAll<HTMLElement>('[data-cart-root]').forEach(initializeCart);
 
@@ -42,6 +47,21 @@ import './catalog.css';
     const waLink = root.querySelector<HTMLAnchorElement>('[data-whatsapp-link]');
     const waDisabled = root.querySelector<HTMLButtonElement>('[data-whatsapp-disabled]');
     const waPending = root.querySelector<HTMLElement>('[data-whatsapp-pending]');
+    const toolbar = root.querySelector<HTMLElement>('[data-cart-selection]');
+    const selectAll = root.querySelector<HTMLInputElement>('[data-select-all]');
+    const removeSelected = root.querySelector<HTMLButtonElement>('[data-remove-selected]');
+    const selected = new Set<string>();
+
+    function updateSelection() {
+      const checkboxes = root.querySelectorAll<HTMLInputElement>('[data-select-item]');
+      for (const checkbox of checkboxes) checkbox.checked = selected.has(checkbox.value);
+      if (selectAll) {
+        selectAll.checked = checkboxes.length > 0 && selected.size === checkboxes.length;
+        selectAll.indeterminate = selected.size > 0 && selected.size < checkboxes.length;
+      }
+      if (removeSelected) removeSelected.disabled = selected.size === 0;
+    }
+
     const attributeLabels: Record<string, string> = { color: 'Color', tamano: 'Tamaño', unidades: 'Lentes por caja' };
 
     function textElement(tag: string, className: string, text: string) {
@@ -61,6 +81,21 @@ import './catalog.css';
       article.className = 'cart-item';
       article.dataset.lineId = item.lineId;
       article.setAttribute("role", "listitem");
+
+      const selection = document.createElement('label');
+      selection.className = 'cart-item__selection';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = item.lineId;
+      checkbox.dataset.selectItem = '';
+      checkbox.setAttribute('aria-label', 'Seleccionar ' + item.name + (item.variantName ? ', ' + item.variantName : ''));
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) selected.add(item.lineId);
+        else selected.delete(item.lineId);
+        updateSelection();
+      });
+      selection.append(checkbox);
+      article.append(selection);
 
       const image = document.createElement('img');
       image.className = 'cart-item__image';
@@ -156,7 +191,13 @@ import './catalog.css';
       const serialized = JSON.stringify(items);
       if (serialized === previousItems) return;
       previousItems = serialized;
+      const currentIds = new Set(items.map(item => item.lineId));
+      for (const id of selected) {
+        if (!currentIds.has(id)) selected.delete(id);
+      }
       list.replaceChildren(...items.map(renderItem));
+      if (toolbar) toolbar.hidden = items.length === 0;
+      updateSelection();
       empty.hidden = items.length > 0;
       summary.hidden = items.length === 0;
 
@@ -185,11 +226,18 @@ import './catalog.css';
       }
     }
 
-    root.querySelector<HTMLButtonElement>('[data-clear-cart]')?.addEventListener('click', (event) => {
-      const wasFocused = document.activeElement === event.currentTarget;
-      const saved = clearCart();
-      renderAfterChange(saved, 'Carrito vacío.');
-      if (saved && wasFocused) empty?.querySelector('a')?.focus();
+    selectAll?.addEventListener('change', () => {
+      selected.clear();
+      if (selectAll.checked) {
+        root.querySelectorAll<HTMLInputElement>('[data-select-item]').forEach(checkbox => selected.add(checkbox.value));
+      }
+      updateSelection();
+    });
+
+    removeSelected?.addEventListener('click', () => {
+      const saved = removeCartLines(selected);
+      renderAfterChange(saved, 'Se quitaron los productos seleccionados.');
+      if (saved) (toolbar?.hidden ? empty?.querySelector('a') : selectAll)?.focus({ preventScroll: true });
     });
 
     window.addEventListener('storage', (event) => {
