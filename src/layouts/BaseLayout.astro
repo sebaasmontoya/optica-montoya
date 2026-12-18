@@ -1,4 +1,5 @@
 ---
+import BranchChooser from "../components/BranchChooser.astro";
 import CartDrawer from "../components/catalog/CartDrawer.astro";
 import { business } from '../data/contact';
 import { productCategories } from '../data/products';
@@ -82,7 +83,7 @@ const year = new Date().getFullYear();
           </div>
           <a href="/nosotros" aria-current={current('/nosotros')}><span class="nav-label">Nosotros</span></a>
           <a href="/contacto" aria-current={current('/contacto')}><span class="nav-label">Contacto</span></a>
-          <a class="appointment-link" href="/contacto">Agendar cita <span aria-hidden="true">↗</span></a>
+          <a class="appointment-link" href="/contacto" data-appointment-chooser>Agendar cita</a>
         </nav>
 
         <div class="header-actions">
@@ -107,6 +108,7 @@ const year = new Date().getFullYear();
 
     <main id="contenido" class="site-main" tabindex="-1"><slot /></main>
     <CartDrawer />
+    <BranchChooser id="appointment-branch-chooser" />
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
@@ -141,6 +143,16 @@ const year = new Date().getFullYear();
     </footer>
 
     <script>
+      import { bindBranchChooser } from '../components/branch-chooser';
+
+      const appointment = document.querySelector<HTMLElement>('[data-appointment-chooser]');
+      const appointmentChooser = document.querySelector<HTMLDialogElement>('#appointment-branch-chooser');
+      if (appointment && appointmentChooser) {
+        appointment.setAttribute('aria-haspopup', 'dialog');
+        appointment.setAttribute('aria-controls', appointmentChooser.id);
+        bindBranchChooser(appointmentChooser, appointment, () => 'Hola, me gustaría agendar una cita de optometría. ¿Qué horarios tienen disponibles?');
+      }
+
       const root = document.documentElement;
       const themeToggle = document.querySelector<HTMLButtonElement>('.theme-toggle')!;
       const catalog = document.querySelector<HTMLElement>('.catalog-menu')!;

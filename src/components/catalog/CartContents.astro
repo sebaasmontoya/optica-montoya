@@ -3,11 +3,11 @@ import BranchChooser from '../BranchChooser.astro';
 import './catalog.css';
 ---
 <div data-cart-root>
+  <div class="cart-selection" data-cart-selection hidden>
+    <label><input type="checkbox" data-select-all /> Seleccionar todo</label>
+    <button class="cart-bulk-delete" type="button" data-remove-selected hidden>Eliminar</button>
+  </div>
   <div class="cart-drawer-body">
-    <div class="cart-selection" data-cart-selection hidden>
-      <label><input type="checkbox" data-select-all /> Seleccionar todo</label>
-      <button class="cart-bulk-delete" type="button" data-remove-selected hidden>Eliminar</button>
-    </div>
     <section class="cart-empty" data-cart-empty hidden>
       <p class="catalog-kicker">Una selección a tu medida</p>
       <h2>Tu carrito está vacío.</h2>
@@ -20,6 +20,7 @@ import './catalog.css';
     <p class="cart-status" data-cart-status role="status" aria-live="polite"></p>
   </div>
   <footer class="drawer-footer" data-cart-summary hidden>
+    <p class="cart-drawer-total" role="status"><span>Total</span><strong data-cart-total></strong></p>
     <button class="drawer-primary" data-cart-whatsapp type="button" aria-haspopup="dialog" aria-controls="cart-branch-chooser">Consultar por WhatsApp</button>
   </footer>
   <BranchChooser id="cart-branch-chooser" />
@@ -28,7 +29,7 @@ import './catalog.css';
 <script>
   import { bindBranchChooser } from '../branch-chooser';
   import type { CartEntry } from '../../data/products';
-  import { CART_KEY, CART_CHANGE_EVENT, formatPrice, readCart, removeCartLines, removeFromCart, setCartQuantity, formatWhatsappMessage } from './cart-store';
+  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, formatPrice, readCart, removeCartLines, removeFromCart, setCartQuantity, formatWhatsappMessage } from './cart-store';
 
   document.querySelectorAll<HTMLElement>('[data-cart-root]').forEach(initializeCart);
 
@@ -39,13 +40,15 @@ import './catalog.css';
     const status = root.querySelector<HTMLElement>('[data-cart-status]');
     const chooser = root.querySelector<HTMLDialogElement>('#cart-branch-chooser');
     const whatsapp = root.querySelector<HTMLButtonElement>('[data-cart-whatsapp]');
+    const total = root.querySelector<HTMLElement>('[data-cart-total]');
+    const selected = new Set<string>();
+    const selectedItems = () => readCart().filter(item => selected.has(item.lineId));
     if (chooser && whatsapp) {
-      bindBranchChooser(chooser, whatsapp, () => formatWhatsappMessage(readCart()));
+      bindBranchChooser(chooser, whatsapp, () => formatWhatsappMessage(selectedItems()));
     }
     const toolbar = root.querySelector<HTMLElement>('[data-cart-selection]');
     const selectAll = root.querySelector<HTMLInputElement>('[data-select-all]');
     const removeSelected = root.querySelector<HTMLButtonElement>('[data-remove-selected]');
-    const selected = new Set<string>();
 
     function updateSelection() {
       const checkboxes = root.querySelectorAll<HTMLInputElement>('[data-select-item]');
@@ -55,6 +58,10 @@ import './catalog.css';
         selectAll.indeterminate = selected.size > 0 && selected.size < checkboxes.length;
       }
       if (removeSelected) removeSelected.hidden = selected.size === 0;
+      const items = selectedItems();
+      const amount = items.length === 0 ? 0 : cartSubtotal(items);
+      if (total) total.textContent = amount === undefined ? 'Por confirmar' : formatPrice(amount);
+      if (whatsapp) whatsapp.disabled = items.length === 0;
     }
 
     function textElement(tag: string, className: string, text: string) {
