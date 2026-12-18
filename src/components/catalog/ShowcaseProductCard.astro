@@ -28,17 +28,17 @@ const href = '/catalogo/' + encodeURIComponent(product.slug)
   <div class="showcase-image">
     <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
     {alternate && <img class="showcase-alternate" src={alternate.src} alt="" loading="lazy" decoding="async" />}
-    {badge && <span class="showcase-discount">{badge}</span>}
   </div>
   <div class="showcase-description">
-    {product.brand && <p class="showcase-brand">{product.brand}</p>}
     <h3>{product.name}</h3>
+    {product.brand && <p class="showcase-brand">{product.brand}</p>}
     <p class="showcase-price">
       <strong>{priceText}</strong>
       {oldPrice && <s aria-label={'Precio anterior ' + oldPrice}>{oldPrice}</s>}
+      {badge && <span class="showcase-discount">{badge}</span>}
       {product.priceUnit && price !== undefined && <small>{product.priceUnit}</small>}
     </p>
-    {showAvailability && product.available === false && <p class="showcase-brand">No disponible</p>}
+    {showAvailability && product.available === false && <p class="showcase-availability">No disponible</p>}
   </div>
 </a>
 
@@ -47,13 +47,36 @@ const href = '/catalogo/' + encodeURIComponent(product.slug)
   .showcase-image { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 1.26; border-radius: 1rem; background: var(--product-mat); }
   .showcase-image img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
   .showcase-alternate { opacity: 0; background: var(--product-mat); }
-  .showcase-discount { position: absolute; z-index: 1; top: .55rem; left: .55rem; padding: .2rem .46rem; border-radius: .45rem; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .75rem; }
-  .showcase-description { display: grid; gap: .35rem; padding: .8rem .2rem 0; }
-  .showcase-brand { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 650; overflow-wrap: anywhere; }
+  .showcase-description { display: grid; gap: .4rem; padding: .8rem .2rem 0; }
   .showcase-description h3 { font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.18; letter-spacing: -.03em; overflow-wrap: anywhere; }
-  .showcase-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .5rem; margin: 0; font-size: .9rem; }
-  .showcase-price strong { color: var(--ink); }
-  .showcase-price s { color: var(--muted); font-size: .83rem; }
+  .showcase-brand,
+  .showcase-availability { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 650; overflow-wrap: anywhere; }
+  .showcase-brand {
+    justify-self: start;
+    max-width: 100%;
+    padding: .12rem .48rem;
+    border: 1px solid var(--line);
+    border-radius: .4rem;
+    background: var(--surface);
+  }
+  .showcase-price { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .4rem; margin: 0; font-size: .9rem; }
+  .showcase-price strong { color: var(--ink); overflow-wrap: anywhere; }
+  .showcase-price s { color: var(--muted); font-size: .76rem; white-space: nowrap; }
+  .showcase-discount {
+    padding: .12rem .75rem .12rem .38rem;
+    clip-path: polygon(0 0, calc(100% - .38rem) 0, 100% 50%, calc(100% - .38rem) 100%, 0 100%);
+    border-radius: .22rem 0 0 .22rem;
+    background: #166534;
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .showcase-price { column-gap: .16rem; font-size: .82rem; }
+    .showcase-price s { font-size: .69rem; }
+    .showcase-discount { padding-inline: .24rem .49rem; font-size: .68rem; }
+  }
   .showcase-card:focus-visible .showcase-alternate { opacity: 1; }
   @media (hover: hover) {
     .showcase-card:hover .showcase-alternate { opacity: 1; }
