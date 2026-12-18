@@ -182,12 +182,12 @@ export function initializeCatalog(root: HTMLElement) {
     const params = new URLSearchParams();
     params.set('orden', sort.value);
     render(params);
-    if (dialog.open) get<HTMLButtonElement>('[data-close-filters]').focus();
+    if (dialog.open) get<HTMLButtonElement>('[data-drawer-close]').focus();
     else sort.focus();
   }));
 
   const drawer = registerDrawer(dialog, trigger);
-  dialog.querySelectorAll('[data-close-filters]').forEach(button =>
+  dialog.querySelectorAll('[data-drawer-close]').forEach(button =>
     button.addEventListener('click', drawer.close),
   );
   render(new URLSearchParams(location.search), 'replace');

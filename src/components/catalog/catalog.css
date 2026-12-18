@@ -52,10 +52,6 @@
 .product-detail__status { min-height: 1.5rem; margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }
 .product-detail__note { margin: 1.5rem 0 0; padding: .8rem 1rem; border-left: 3px solid var(--accent); background: var(--care); color: var(--muted); font-size: .86rem; }
 
-.cart-page { padding-block: clamp(2.5rem, 7vw, 5.5rem); }
-.cart-page__heading { margin-bottom: 2rem; }
-.cart-page__heading h1 { margin: 0; font: 500 clamp(3rem, 6vw, 5.5rem)/1 "Bricolage Grotesque Variable", sans-serif; letter-spacing: -.06em; }
-.cart-page__note { max-width: 56rem; color: var(--muted); }
 .cart-empty { padding: clamp(1.5rem, 5vw, 3.5rem); background: var(--care); }
 .cart-empty h2 { margin-top: 0; font: 500 clamp(1.8rem, 4vw, 2.8rem)/1.1 "Bricolage Grotesque Variable", sans-serif; }
 .cart-empty p { color: var(--muted); }
@@ -86,7 +82,7 @@
   .product-detail { grid-template-columns: 1fr 1fr; gap: 2rem; }
 }
 @media (max-width: 650px) {
-  .catalog-page,.cart-page { padding-block: 2rem 3.5rem; }
+  .catalog-page { padding-block: 2rem 3.5rem; }
   .catalog-category__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .8rem; }
   .product-card__media { aspect-ratio: .76; }
   .product-card h3 { font-size: 1.15rem; }
@@ -107,5 +103,3 @@
 @media (prefers-reduced-motion: reduce) {
   .product-card__media img { transition: none; }
 }
-
-.cart-page [hidden] { display: none !important; }

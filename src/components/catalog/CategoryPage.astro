@@ -1,4 +1,5 @@
 ---
+import DrawerHeader from '../DrawerHeader.astro';
 import Layout from '../../layouts/BaseLayout.astro';
 import CatalogFilters from './CatalogFilters.astro';
 import ShowcaseProductCard from './ShowcaseProductCard.astro';
@@ -55,19 +56,15 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
       <nav class="category-pagination" data-pagination aria-label="Paginación" hidden={initialPages <= 1}></nav>
       <noscript><style is:inline>[data-card][hidden] { display: block !important; }</style><p>Activa JavaScript para usar los filtros y el orden.</p></noscript>
     </section>
-    <dialog class="category-dialog" data-site-drawer data-drawer-mobile-left id="catalog-filter-dialog" aria-label="Filtros del catálogo">
-      <header class="category-dialog-header">
-        <button type="button" class="category-dialog-close" aria-label="Cerrar filtros" data-close-filters autofocus>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
-      </header>
+    <dialog class="category-dialog" data-site-drawer data-drawer-mobile-left id="catalog-filter-dialog" aria-labelledby="catalog-filter-title">
+      <DrawerHeader title="Filtros" titleId="catalog-filter-title" closeLabel="Cerrar filtros">
+        <Fragment slot="icon"><span class="category-filter-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg></span></Fragment>
+      </DrawerHeader>
       <div class="category-dialog-content">
         <CatalogFilters fields={fields} bounds={bounds} />
       </div>
-      <footer class="category-dialog-actions">
-        <button type="button" class="category-results-action" data-close-filters>Ver resultados</button>
+      <footer class="drawer-footer">
+        <button type="button" class="drawer-primary" data-drawer-close>Ver resultados</button>
       </footer>
     </dialog>
   </div>
