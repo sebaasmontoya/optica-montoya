@@ -24,7 +24,7 @@ const chooserId = view + '-cart-branch-chooser';
     {pageView && <h2>Resumen de la compra</h2>}
     {pageView && <p class="cart-summary-line"><span>Productos</span><strong data-cart-count></strong></p>}
     <p class="cart-summary-line cart-summary-total" role="status"><span>Total</span><strong data-cart-total></strong></p>
-    <button class="drawer-primary" data-cart-whatsapp type="button" aria-haspopup="dialog" aria-controls={chooserId}>Consultar por WhatsApp</button>
+    <button class="drawer-primary" data-cart-whatsapp type="button" aria-haspopup="dialog" aria-controls={chooserId}>Continuar</button>
     {!pageView && <a class="cart-page-link" href="/carrito">Ver carrito</a>}
   </section>
   <BranchChooser id={chooserId} />
