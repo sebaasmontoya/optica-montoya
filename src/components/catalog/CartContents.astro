@@ -97,10 +97,13 @@ import './catalog.css';
       details.className = 'cart-item__details';
       const title = document.createElement('div');
       title.className = 'cart-item__title';
-      title.append(textElement('h3', '', item.name));
+      const nameAndPrice = document.createElement('div');
+      nameAndPrice.className = 'cart-item__name-price';
+      nameAndPrice.append(textElement('h3', '', item.name));
+      title.append(nameAndPrice);
       details.append(title);
       const price = typeof item.price === 'number' ? formatPrice(item.price) : 'Precio por confirmar';
-      details.append(textElement('p', 'cart-item__price', price));
+      nameAndPrice.append(textElement('p', 'cart-item__price', price));
       article.append(details);
 
       const controls = document.createElement('div');
@@ -147,7 +150,6 @@ import './catalog.css';
         renderAfterChange(removeFromCart(item.lineId), item.name + ' se quitó del carrito.');
       });
       title.append(remove);
-      details.append(controls);
 
       const metadata = document.createElement('div');
       metadata.className = 'cart-item__metadata';
@@ -156,7 +158,10 @@ import './catalog.css';
         ?? item.variantAttributes?.color ?? item.attributes?.color;
       if (item.brand) metadata.append(textElement('p', '', 'Marca: ' + item.brand));
       if (color) metadata.append(textElement('p', '', 'Color: ' + (Array.isArray(color) ? color.join(', ') : color)));
-      if (metadata.childElementCount) article.append(metadata);
+      const bottom = document.createElement('div');
+      bottom.className = 'cart-item__bottom';
+      bottom.append(metadata, controls);
+      article.append(bottom);
       return article;
     }
 
