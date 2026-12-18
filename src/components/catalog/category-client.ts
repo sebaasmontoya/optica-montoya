@@ -64,6 +64,8 @@ export function initializeCatalog(root: HTMLElement) {
     chips.replaceChildren();
     function chip(label: string, key: string, value?: string) {
       const item = document.createElement('li');
+      const content = document.createElement('span');
+      content.className = 'category-chip-label';
       const button = document.createElement('button');
       button.type = 'button';
       if (isColorField(key) && value) {
@@ -73,21 +75,21 @@ export function initializeCatalog(root: HTMLElement) {
         icon.setAttribute('aria-hidden', 'true');
         if (color) icon.style.background = color;
         else icon.textContent = '?';
-        button.append(icon);
+        content.append(icon);
       }
       const name = document.createElement('span');
       name.textContent = label;
-      const action = document.createElement('span');
-      action.className = 'category-chip-remove';
-      action.setAttribute('aria-hidden', 'true');
-      action.textContent = 'Quitar';
-      button.append(name, action);
+      content.append(name);
+      const cross = document.createElement('span');
+      cross.setAttribute('aria-hidden', 'true');
+      cross.textContent = '×';
+      button.append(cross);
       button.setAttribute('aria-label', 'Quitar filtro: ' + label);
       button.onclick = () => {
         update(params => value ? params.delete(key, value) : params.delete(key));
         (chips.querySelector('button') ?? sort).focus({ preventScroll: true });
       };
-      item.append(button);
+      item.append(content, button);
       chips.append(item);
     }
     for (const {key, label, options} of fields) {

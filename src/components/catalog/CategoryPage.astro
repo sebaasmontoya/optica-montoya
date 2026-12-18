@@ -56,8 +56,10 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
       <noscript><style is:inline>[data-card][hidden] { display: block !important; }</style><p>Activa JavaScript para usar los filtros y el orden.</p></noscript>
     </section>
     <dialog class="category-dialog" data-site-drawer data-drawer-mobile-left id="catalog-filter-dialog" aria-label="Filtros del catálogo">
-      <button type="button" class="category-plain" data-close-filters autofocus>Cerrar filtros</button>
-      <CatalogFilters fields={fields} bounds={bounds} />
+      <div class="category-dialog-content">
+        <button type="button" class="category-plain" data-close-filters autofocus>Cerrar filtros</button>
+        <CatalogFilters fields={fields} bounds={bounds} />
+      </div>
       <footer class="category-dialog-actions">
         <button type="button" class="category-results-action" data-close-filters>Ver resultados</button>
       </footer>
