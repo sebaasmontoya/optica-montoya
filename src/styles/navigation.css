@@ -239,17 +239,17 @@
 }
 
 @media (min-width: 1141px) {
-  .menu-flyout { width: 19.5rem; padding-top: .45rem; }
-  .menu-panel { gap: .28rem; padding: .48rem; border-radius: .85rem; }
+  .menu-flyout { width: 22rem; padding-top: .45rem; }
+  .menu-panel { gap: .35rem; padding: .55rem; border-radius: .85rem; }
   .menu-category {
-    grid-template-columns: 2.05rem minmax(0, 1fr);
+    grid-template-columns: 2.35rem minmax(0, 1fr);
     gap: .7rem;
-    min-height: 3.5rem;
-    padding: .5rem .8rem;
-    font-size: .925rem;
+    min-height: 4rem;
+    padding: .6rem .85rem;
+    font-size: 1rem;
   }
-  .menu-icon { width: 2.05rem; border-radius: .45rem; }
-  .menu-icon svg { width: 1.2rem; height: 1.2rem; }
+  .menu-icon { width: 2.35rem; border-radius: .45rem; }
+  .menu-icon svg { width: 1.3rem; height: 1.3rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
