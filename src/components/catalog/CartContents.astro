@@ -1,13 +1,13 @@
 ---
-import { business } from '../../data/contact';
+import BranchChooser from '../BranchChooser.astro';
 import './catalog.css';
 ---
-<div data-cart-root data-whatsapp={business.whatsapp ?? ''}>
+<div data-cart-root>
+  <div class="cart-selection" data-cart-selection hidden>
+    <label><input type="checkbox" data-select-all /> Seleccionar todo</label>
+    <button class="cart-bulk-delete" type="button" data-remove-selected hidden>Eliminar</button>
+  </div>
   <div class="cart-drawer-body">
-    <div class="cart-selection" data-cart-selection hidden>
-      <label><input type="checkbox" data-select-all /> Seleccionar todo</label>
-      <button class="cart-bulk-delete" type="button" data-remove-selected hidden>Eliminar</button>
-    </div>
     <section class="cart-empty" data-cart-empty hidden>
       <p class="catalog-kicker">Una selección a tu medida</p>
       <h2>Tu carrito está vacío.</h2>
@@ -20,14 +20,16 @@ import './catalog.css';
     <p class="cart-status" data-cart-status role="status" aria-live="polite"></p>
   </div>
   <footer class="drawer-footer" data-cart-summary hidden>
-    <a class="drawer-primary" data-whatsapp-link target="_blank" rel="noopener noreferrer" hidden>Consultar por WhatsApp</a>
-    <button class="drawer-primary" data-whatsapp-disabled type="button" disabled>Consultar por WhatsApp</button>
+    <p class="cart-drawer-total" role="status"><span>Total</span><strong data-cart-total></strong></p>
+    <button class="drawer-primary" data-cart-whatsapp type="button" aria-haspopup="dialog" aria-controls="cart-branch-chooser" disabled>Selecciona los productos</button>
   </footer>
+  <BranchChooser id="cart-branch-chooser" />
 </div>
 
 <script>
+  import { bindBranchChooser } from '../branch-chooser';
   import type { CartEntry } from '../../data/products';
-  import { CART_KEY, CART_CHANGE_EVENT, formatPrice, readCart, removeCartLines, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
+  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, formatPrice, readCart, removeCartLines, removeFromCart, setCartQuantity, formatWhatsappMessage } from './cart-store';
 
   document.querySelectorAll<HTMLElement>('[data-cart-root]').forEach(initializeCart);
 
@@ -36,12 +38,17 @@ import './catalog.css';
     const empty = root.querySelector<HTMLElement>('[data-cart-empty]');
     const summary = root.querySelector<HTMLElement>('[data-cart-summary]');
     const status = root.querySelector<HTMLElement>('[data-cart-status]');
-    const waLink = root.querySelector<HTMLAnchorElement>('[data-whatsapp-link]');
-    const waDisabled = root.querySelector<HTMLButtonElement>('[data-whatsapp-disabled]');
+    const chooser = root.querySelector<HTMLDialogElement>('#cart-branch-chooser');
+    const whatsapp = root.querySelector<HTMLButtonElement>('[data-cart-whatsapp]');
+    const total = root.querySelector<HTMLElement>('[data-cart-total]');
+    const selected = new Set<string>();
+    const selectedItems = () => readCart().filter(item => selected.has(item.lineId));
+    if (chooser && whatsapp) {
+      bindBranchChooser(chooser, whatsapp, () => formatWhatsappMessage(selectedItems()));
+    }
     const toolbar = root.querySelector<HTMLElement>('[data-cart-selection]');
     const selectAll = root.querySelector<HTMLInputElement>('[data-select-all]');
     const removeSelected = root.querySelector<HTMLButtonElement>('[data-remove-selected]');
-    const selected = new Set<string>();
 
     function updateSelection() {
       const checkboxes = root.querySelectorAll<HTMLInputElement>('[data-select-item]');
@@ -51,6 +58,13 @@ import './catalog.css';
         selectAll.indeterminate = selected.size > 0 && selected.size < checkboxes.length;
       }
       if (removeSelected) removeSelected.hidden = selected.size === 0;
+      const items = selectedItems();
+      const amount = items.length === 0 ? 0 : cartSubtotal(items);
+      if (total) total.textContent = amount === undefined ? 'Por confirmar' : formatPrice(amount);
+      if (whatsapp) {
+        whatsapp.disabled = items.length === 0;
+        whatsapp.textContent = whatsapp.disabled ? 'Selecciona los productos' : 'Continuar';
+      }
     }
 
     function textElement(tag: string, className: string, text: string) {
@@ -185,7 +199,6 @@ import './catalog.css';
       updateSelection();
       empty.hidden = items.length > 0;
       summary.hidden = items.length === 0;
-      updateQuote(items);
 
       if (lineId && action) {
         const row = Array.from(list.children).find((child) => (child as HTMLElement).dataset.lineId === lineId);
@@ -195,16 +208,6 @@ import './catalog.css';
           ?? empty.querySelector<HTMLAnchorElement>('a');
         (preferred ?? fallback)?.focus({ preventScroll: true });
       }
-    }
-
-    function updateQuote(items: CartEntry[]) {
-      if (!waLink || !waDisabled) return;
-      const url = whatsappDraftUrl(root.dataset.whatsapp, items);
-      waLink.hidden = !url;
-      waDisabled.hidden = Boolean(url);
-      if (url) waLink.href = url;
-      else waLink.removeAttribute('href');
-
     }
 
     selectAll?.addEventListener('change', () => {

@@ -24,6 +24,14 @@ export function registerDrawer(dialog: HTMLDialogElement, trigger: HTMLElement) 
     trigger.focus({ preventScroll: true });
   });
 
+  dismissOnBackdrop(dialog);
+
+  trigger.addEventListener('click', open);
+  trigger.hidden = false;
+  return { open, close };
+}
+
+export function dismissOnBackdrop(dialog: HTMLDialogElement) {
   function isBackdrop(event: MouseEvent) {
     if (event.target !== dialog) return false;
     const bounds = dialog.getBoundingClientRect();
@@ -34,11 +42,7 @@ export function registerDrawer(dialog: HTMLDialogElement, trigger: HTMLElement) 
   let startedOnBackdrop = false;
   dialog.addEventListener('pointerdown', event => { startedOnBackdrop = isBackdrop(event); });
   dialog.addEventListener('click', event => {
-    if (startedOnBackdrop && isBackdrop(event)) close();
+    if (startedOnBackdrop && isBackdrop(event)) dialog.close();
     startedOnBackdrop = false;
   });
-
-  trigger.addEventListener('click', open);
-  trigger.hidden = false;
-  return { open, close };
 }
