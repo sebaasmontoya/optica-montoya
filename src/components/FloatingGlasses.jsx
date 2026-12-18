@@ -120,14 +120,14 @@ export default function FloatingGlasses() {
         <SceneBoundary onFailure={showFallback}>
           <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0, 6], fov: 32 }} gl={{ alpha: true, antialias: true }}>
             <ContextObserver onLost={showFallback} />
-            <ambientLight intensity={.65} />
-            <directionalLight position={[2, 4, 5]} color="#ffebda" intensity={2.45} />
-            <directionalLight position={[-3, 1, 2]} color="#c9e9ff" intensity={1.75} />
+            <ambientLight intensity={.78} />
+            <directionalLight position={[-2.8, 4.5, 4]} color="#edf7fc" intensity={2.35} />
+            <directionalLight position={[3.5, 2, -3]} color="#ade8f4" intensity={1.9} />
             <Suspense fallback={null}>
               <Environment resolution={128}>
-                <Lightformer form="rect" position={[0, 4, 4]} rotation={[.4, 0, -.3]} scale={[5, 1, 1]} intensity={3} />
-                <Lightformer form="rect" position={[1, -2, 3]} rotation={[-.6, 0, .24]} scale={[3.4, .35, 1]} intensity={2} />
-                <Lightformer form="rect" position={[-4, 1, 1]} rotation={[0, -1.2, 0]} scale={[2.5, 4, 1]} color="#a9e4ff" intensity={1.6} />
+                <Lightformer form="rect" position={[-2, 3.5, 4]} rotation={[.4, 0, -.18]} scale={[5.8, 2.15, 1]} intensity={3.6} />
+                <Lightformer form="rect" position={[1, -2, 3]} rotation={[-.6, 0, .14]} scale={[4.4, .7, 1]} intensity={1.35} />
+                <Lightformer form="rect" position={[4, 1.5, -.5]} rotation={[0, 1.3, .12]} scale={[1.6, 5.1, 1]} color="#caf0f8" intensity={2.55} />
               </Environment>
               <Glasses pointer={pointer} onReady={setReady} />
             </Suspense>
