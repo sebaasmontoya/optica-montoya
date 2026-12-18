@@ -21,7 +21,7 @@ import './catalog.css';
   </div>
   <footer class="drawer-footer" data-cart-summary hidden>
     <p class="cart-drawer-total" role="status"><span>Total</span><strong data-cart-total></strong></p>
-    <button class="drawer-primary" data-cart-whatsapp type="button" aria-haspopup="dialog" aria-controls="cart-branch-chooser">Consultar por WhatsApp</button>
+    <button class="drawer-primary" data-cart-whatsapp type="button" aria-haspopup="dialog" aria-controls="cart-branch-chooser" disabled>Selecciona los productos</button>
   </footer>
   <BranchChooser id="cart-branch-chooser" />
 </div>
@@ -61,7 +61,10 @@ import './catalog.css';
       const items = selectedItems();
       const amount = items.length === 0 ? 0 : cartSubtotal(items);
       if (total) total.textContent = amount === undefined ? 'Por confirmar' : formatPrice(amount);
-      if (whatsapp) whatsapp.disabled = items.length === 0;
+      if (whatsapp) {
+        whatsapp.disabled = items.length === 0;
+        whatsapp.textContent = whatsapp.disabled ? 'Selecciona los productos' : 'Continuar';
+      }
     }
 
     function textElement(tag: string, className: string, text: string) {
