@@ -238,6 +238,38 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@media (min-width: 1141px) {
+  .menu-flyout { width: 22rem; padding-top: .45rem; }
+  .menu-panel { gap: .35rem; padding: .55rem; border-radius: .85rem; }
+  .menu-category {
+    grid-template-columns: 2.35rem minmax(0, 1fr);
+    gap: .7rem;
+    min-height: 4rem;
+    padding: .6rem .85rem;
+    font-size: 1rem;
+  }
+  .menu-icon { width: 2.35rem; border-radius: .45rem; }
+  .menu-icon svg { width: 1.3rem; height: 1.3rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme-sweep='dark'] { --theme-sweep-start: inset(0 0 0 100%); }
+  :root[data-theme-sweep='light'] { --theme-sweep-start: inset(0 100% 0 0); }
+  :root[data-theme-sweep]::view-transition { pointer-events: none; }
+  :root[data-theme-sweep]::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-theme-sweep]::view-transition-new(root) {
+    animation: theme-sweep .42s cubic-bezier(.22, .65, .34, 1) both;
+    mix-blend-mode: normal;
+  }
+}
+@keyframes theme-sweep {
+  from { clip-path: var(--theme-sweep-start); }
+  to { clip-path: inset(0); }
+}
+
 @media (max-width: 1280px) and (min-width: 1141px) {
   .header-inner { gap: 1rem; }
   #site-nav { gap: .8rem; }
