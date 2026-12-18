@@ -9,7 +9,6 @@ interface Props {
 const { fields, bounds } = Astro.props;
 ---
 <div data-filter-panel>
-  <h2 class="category-filter-title"><span class="category-filter-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M7 12h10m-7 5h4" /></svg></span><span>Filtros</span></h2>
   <button class="category-plain" type="button" data-clear hidden>Limpiar filtros</button>
   {fields.map(({ key, label, options }) => (
     <details open={options.length > 0}>
