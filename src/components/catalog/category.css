@@ -45,7 +45,7 @@
 .category-controls label, .category-price-values label, .category-option-search { display:grid; gap:.3rem; min-width:0; color:var(--muted); font-size:.82rem; font-weight:650; }
 .category-page :is(input[type="search"],input[type="number"],select) { color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:.45rem; min-height:44px; width:100%; padding:.5rem .7rem; font:inherit; }
 .category-results { padding-top:.6rem; }
-.category-page [data-filter-panel] { margin-block:1rem; }
+.category-page [data-filter-panel] { margin-block:0 1rem; }
 .category-filter-title { display:flex; align-items:center; gap:.5rem; }
 .category-filter-icon { display:grid; place-items:center; flex:none; width:1.85rem; height:1.85rem; border:1px solid var(--line); border-radius:50%; background:var(--care); color:var(--ink); }
 .category-filter-icon svg { width:1.15rem; height:1.15rem; }
@@ -173,7 +173,7 @@
   .category-dialog-close:hover::before { border-color:var(--accent); }
 }
 .category-dialog-content {
-  padding:var(--filter-drawer-padding);
+  padding:.3rem var(--filter-drawer-padding) var(--filter-drawer-padding);
   overflow:auto;
   overscroll-behavior:contain;
 }
