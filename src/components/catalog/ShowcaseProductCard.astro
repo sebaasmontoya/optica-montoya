@@ -1,0 +1,68 @@
+---
+import { getProductCategory, getProductImages, type Product } from '../../data/products';
+import { catalogPrice, currency } from './catalog-query';
+
+interface Props {
+  product: Product;
+  showAvailability?: boolean;
+}
+
+const { product, showAvailability = false } = Astro.props;
+const [image, ...additionalImages] = getProductImages(product);
+const alternate = additionalImages.find(({ src }) => src !== image.src);
+const price = catalogPrice(product);
+const original = product.originalPrice;
+const sale = product.price;
+const hasDiscount = product.promoted && typeof sale === 'number' && sale > 0
+  && typeof original === 'number' && Number.isFinite(original) && original > sale;
+const percentage = hasDiscount ? Math.floor((1 - sale / original) * 100 + 1e-9) : 0;
+const badge = hasDiscount ? (percentage ? '−' + percentage + '%' : 'Menos del 1 %') : undefined;
+const oldPrice = hasDiscount ? currency.format(original) : undefined;
+const prefix = sale === undefined && product.demoPrice === undefined ? 'Desde ' : '';
+const priceText = price === undefined ? 'Precio por confirmar' : prefix + currency.format(price);
+const href = '/catalogo/' + encodeURIComponent(product.slug)
+  + '?returnTo=' + encodeURIComponent(getProductCategory(product.categoryId).href);
+---
+
+<a class="showcase-card" href={href}>
+  <div class="showcase-image">
+    <img src={image.src} alt={image.alt} loading="lazy" decoding="async" />
+    {alternate && <img class="showcase-alternate" src={alternate.src} alt="" loading="lazy" decoding="async" />}
+    {badge && <span class="showcase-discount">{badge}</span>}
+  </div>
+  <div class="showcase-description">
+    {product.brand && <p class="showcase-brand">{product.brand}</p>}
+    <h3>{product.name}</h3>
+    <p class="showcase-price">
+      <strong>{priceText}</strong>
+      {oldPrice && <s aria-label={'Precio anterior ' + oldPrice}>{oldPrice}</s>}
+      {product.priceUnit && price !== undefined && <small>{product.priceUnit}</small>}
+    </p>
+    {showAvailability && product.available === false && <p class="showcase-brand">No disponible</p>}
+  </div>
+</a>
+
+<style>
+  .showcase-card { min-width: 0; display: block; color: inherit; text-decoration: none; border-radius: 1rem; }
+  .showcase-image { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 1.26; border-radius: 1rem; background: var(--product-mat); }
+  .showcase-image img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+  .showcase-alternate { opacity: 0; background: var(--product-mat); }
+  .showcase-discount { position: absolute; z-index: 1; top: .55rem; left: .55rem; padding: .2rem .46rem; border-radius: .45rem; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .75rem; }
+  .showcase-description { display: grid; gap: .35rem; padding: .8rem .2rem 0; }
+  .showcase-brand { margin: 0; color: var(--muted); font-size: .8rem; font-weight: 650; overflow-wrap: anywhere; }
+  .showcase-description h3 { font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.18; letter-spacing: -.03em; overflow-wrap: anywhere; }
+  .showcase-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .5rem; margin: 0; font-size: .9rem; }
+  .showcase-price strong { color: var(--ink); }
+  .showcase-price s { color: var(--muted); font-size: .83rem; }
+  .showcase-card:focus-visible .showcase-alternate { opacity: 1; }
+  @media (hover: hover) {
+    .showcase-card:hover .showcase-alternate { opacity: 1; }
+    :global([data-theme='dark']) .showcase-card:hover .showcase-image { box-shadow: 0 0 1.35rem var(--glow); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .showcase-image { transition: box-shadow .24s ease; }
+    .showcase-image img { transition: transform .28s ease, opacity .25s ease; }
+    .showcase-card:focus-visible img { transform: scale(1.035); }
+    @media (hover: hover) { .showcase-card:hover img { transform: scale(1.035); } }
+  }
+</style>

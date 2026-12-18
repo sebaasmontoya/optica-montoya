@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
 import CatalogFilters from './CatalogFilters.astro';
-import ProductCard from './ProductCard.astro';
+import ShowcaseProductCard from './ShowcaseProductCard.astro';
 import { getProductCategory, products, type ProductCategoryId } from '../../data/products';
 import { catalogFields, PAGE_SIZE, priceBounds, sorts } from './catalog-query';
 import './category.css';
@@ -48,7 +48,7 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
         </div>
         <div class="category-grid" data-product-grid>
           {items.map((product, index) => (
-            <div data-card={product.id} hidden={index >= PAGE_SIZE}><ProductCard product={product} compact showCategory={false} /></div>
+            <div data-card={product.id} hidden={index >= PAGE_SIZE}><ShowcaseProductCard product={product} showAvailability /></div>
           ))}
         </div>
         <div class="catalog-empty" data-empty hidden={items.length > 0}>
