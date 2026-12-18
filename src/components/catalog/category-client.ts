@@ -1,3 +1,4 @@
+import { registerDrawer } from '../drawer';
 import type { Product } from '../../data/products';
 import { catalogState, currency, isColorField, normalize, PAGE_SIZE, selectProducts, swatch, type CatalogFields, type PriceBounds } from './catalog-query';
 
@@ -14,7 +15,7 @@ export function initializeCatalog(root: HTMLElement) {
   const count = get('[data-result-count]');
   const empty = get('[data-empty]');
   const panel = get('[data-filter-panel]');
-  const dialog = get<HTMLDialogElement>('dialog');
+  const dialog = get<HTMLDialogElement>('#catalog-filter-dialog');
   const trigger = get<HTMLButtonElement>('[data-open-filters]');
   const checks = Array.from(panel.querySelectorAll<HTMLInputElement>('[data-facet]'));
   const prices = Array.from(panel.querySelectorAll<HTMLInputElement>('[data-price]'));
@@ -97,7 +98,7 @@ export function initializeCatalog(root: HTMLElement) {
     const facetCount = chips.childElementCount;
     get('[data-filter-count]').textContent = facetCount ? ' (' + facetCount + ')' : '';
     chips.hidden = facetCount === 0;
-    get('[data-filter-panel] [data-clear]').hidden = !facetCount && !state.query;
+    root.querySelectorAll<HTMLButtonElement>('[data-clear]').forEach(button => { button.hidden = facetCount === 0; });
 
     pagination.replaceChildren();
     pagination.hidden = pages <= 1;
@@ -179,22 +180,9 @@ export function initializeCatalog(root: HTMLElement) {
     else sort.focus();
   }));
 
-  const compact = matchMedia('(max-width:900px)');
-  function placeFilters() {
-    const wasOpen = dialog.open;
-    if (!compact.matches && wasOpen) dialog.close();
-    const desktop = get('[data-desktop-filters]');
-    desktop.hidden = compact.matches;
-    (compact.matches ? get('[data-mobile-filters]') : desktop).append(panel);
-    trigger.hidden = !compact.matches;
-    if (!compact.matches && wasOpen) {
-      (panel.querySelector<HTMLElement>('summary') ?? sort).focus({preventScroll:true});
-    }
-  }
-  compact.addEventListener('change', placeFilters);
-  trigger.addEventListener('click', () => dialog.showModal());
-  dialog.querySelectorAll('[data-close-filters]').forEach(button => button.addEventListener('click', () => dialog.close()));
-  dialog.addEventListener('close', () => { if (compact.matches) trigger.focus({preventScroll:true}); });
-  placeFilters();
+  const drawer = registerDrawer(dialog, trigger);
+  dialog.querySelectorAll('[data-close-filters]').forEach(button =>
+    button.addEventListener('click', drawer.close),
+  );
   render(new URLSearchParams(location.search), 'replace');
 }
