@@ -1,30 +1,16 @@
 ---
+import DrawerHeader from '../DrawerHeader.astro';
 import CartContents from './CartContents.astro';
 import '../drawer.css';
 ---
 <dialog id="site-cart-drawer" class="cart-drawer" data-site-drawer aria-labelledby="cart-drawer-title">
-  <header>
-    <h2 id="cart-drawer-title">Tu carrito</h2>
-    <button type="button" class="cart-drawer-close" aria-label="Cerrar carrito" autofocus>×</button>
-  </header>
+  <DrawerHeader title="Tu carrito" titleId="cart-drawer-title" closeLabel="Cerrar carrito" />
   <CartContents />
 </dialog>
 
 <style>
   .cart-drawer[data-site-drawer] { padding:0; overflow:hidden; }
   .cart-drawer[open] { display:grid; grid-template-rows:auto minmax(0,1fr); }
-  header { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.6rem 1rem; }
-  header { border-bottom:1px solid var(--line); }
-  .cart-drawer-close {
-    width:44px;
-    height:44px;
-    border:1px solid var(--line);
-    border-radius:.55rem;
-    background:var(--care);
-    color:var(--ink);
-    font-size:1.4rem;
-    cursor:pointer;
-  }
   .cart-drawer :global([data-cart-root]) { display:grid; grid-template-rows:minmax(0,1fr) auto; min-height:0; }
   .cart-drawer :global(.cart-drawer-body) { min-height:0; padding:0 1rem 1rem; overflow:auto; overscroll-behavior:contain; }
   .cart-drawer :global(.cart-empty) { margin-top:1rem; }
@@ -40,12 +26,12 @@ import '../drawer.css';
   .cart-drawer :global(.cart-summary) {
     gap:.4rem;
     justify-items:stretch;
-    padding:.65rem 1rem max(.65rem, env(safe-area-inset-bottom));
-    border-top:1px solid var(--line);
-    background:var(--surface);
   }
   .cart-drawer :global(.cart-summary p) { margin:0; text-align:start; }
-  .cart-drawer :global(.cart-summary__actions .catalog-button) { width:100%; }
+  .cart-drawer :global(.cart-item__title) { display:flex; align-items:start; gap:.25rem; }
+  .cart-drawer :global(.cart-item__title h3) { flex:1; font-size:1rem; letter-spacing:-.02em; }
+  .cart-drawer :global(.cart-item__delete) { display:grid; place-items:center; flex:0 0 44px; height:44px; padding:0; border:0; border-radius:.5rem; background:transparent; color:var(--muted); cursor:pointer; }
+  .cart-drawer :global(.cart-item__delete:hover) { background:var(--care); color:var(--ink); }
 </style>
 
 <script>
@@ -54,6 +40,6 @@ import '../drawer.css';
   const trigger = document.querySelector<HTMLButtonElement>('.cart-link');
   if (dialog && trigger) {
     const drawer = registerDrawer(dialog, trigger);
-    dialog.querySelector('.cart-drawer-close')?.addEventListener('click', drawer.close);
+    dialog.querySelector('[data-drawer-close]')?.addEventListener('click', drawer.close);
   }
 </script>

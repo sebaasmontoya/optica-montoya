@@ -6,7 +6,6 @@ import './catalog.css';
   <div class="cart-drawer-body">
     <div class="cart-selection" data-cart-selection hidden>
       <label><input type="checkbox" data-select-all /> Seleccionar todo</label>
-      <button class="cart-remove" type="button" data-remove-selected disabled>Quitar seleccionados</button>
     </div>
     <section class="cart-empty" data-cart-empty hidden>
       <p class="catalog-kicker">Una selección a tu medida</p>
@@ -19,12 +18,12 @@ import './catalog.css';
 
     <p class="cart-status" data-cart-status role="status" aria-live="polite"></p>
   </div>
-    <section class="cart-summary" data-cart-summary hidden aria-label="Resumen del carrito">
+    <section class="cart-summary drawer-footer" data-cart-summary hidden aria-label="Resumen del carrito">
       <p class="cart-summary__note" data-price-note>Los precios de los productos seleccionados están pendientes de confirmación.</p>
       <p class="cart-summary__subtotal" data-cart-subtotal hidden><span>Total estimado</span><strong></strong></p>
       <div class="cart-summary__actions">
-        <a class="catalog-button" data-whatsapp-link target="_blank" rel="noopener noreferrer" hidden>Consultar por WhatsApp</a>
-        <button class="catalog-button" data-whatsapp-disabled type="button" disabled>Consultar por WhatsApp</button>
+        <a class="drawer-primary" data-whatsapp-link target="_blank" rel="noopener noreferrer" hidden>Consultar por WhatsApp</a>
+        <button class="drawer-primary" data-whatsapp-disabled type="button" disabled>Consultar por WhatsApp</button>
       </div>
       <p class="cart-pending" data-whatsapp-pending hidden>El número de WhatsApp aún no está confirmado. <a href="/contacto">Ver otros canales de contacto</a>.</p>
       <p class="cart-summary__fineprint">Revisa el borrador antes de enviarlo. Tu selección seguirá guardada.</p>
@@ -33,7 +32,7 @@ import './catalog.css';
 
 <script>
   import type { CartEntry } from '../../data/products';
-  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, formatPrice, readCart, removeCartLines, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
+  import { CART_KEY, CART_CHANGE_EVENT, cartSubtotal, formatPrice, readCart, removeFromCart, setCartQuantity, whatsappDraftUrl } from './cart-store';
 
   document.querySelectorAll<HTMLElement>('[data-cart-root]').forEach(initializeCart);
 
@@ -49,17 +48,17 @@ import './catalog.css';
     const waPending = root.querySelector<HTMLElement>('[data-whatsapp-pending]');
     const toolbar = root.querySelector<HTMLElement>('[data-cart-selection]');
     const selectAll = root.querySelector<HTMLInputElement>('[data-select-all]');
-    const removeSelected = root.querySelector<HTMLButtonElement>('[data-remove-selected]');
-    const selected = new Set<string>();
+    const excluded = new Set<string>();
 
     function updateSelection() {
       const checkboxes = root.querySelectorAll<HTMLInputElement>('[data-select-item]');
-      for (const checkbox of checkboxes) checkbox.checked = selected.has(checkbox.value);
+      const items = readCart().filter(item => !excluded.has(item.lineId));
+      for (const checkbox of checkboxes) checkbox.checked = !excluded.has(checkbox.value);
       if (selectAll) {
-        selectAll.checked = checkboxes.length > 0 && selected.size === checkboxes.length;
-        selectAll.indeterminate = selected.size > 0 && selected.size < checkboxes.length;
+        selectAll.checked = checkboxes.length > 0 && items.length === checkboxes.length;
+        selectAll.indeterminate = items.length > 0 && items.length < checkboxes.length;
       }
-      if (removeSelected) removeSelected.disabled = selected.size === 0;
+      updateQuote(items);
     }
 
     const attributeLabels: Record<string, string> = { color: 'Color', tamano: 'Tamaño', unidades: 'Lentes por caja' };
@@ -90,8 +89,8 @@ import './catalog.css';
       checkbox.dataset.selectItem = '';
       checkbox.setAttribute('aria-label', 'Seleccionar ' + item.name + (item.variantName ? ', ' + item.variantName : ''));
       checkbox.addEventListener('change', () => {
-        if (checkbox.checked) selected.add(item.lineId);
-        else selected.delete(item.lineId);
+        if (checkbox.checked) excluded.delete(item.lineId);
+        else excluded.add(item.lineId);
         updateSelection();
       });
       selection.append(checkbox);
@@ -106,8 +105,10 @@ import './catalog.css';
 
       const details = document.createElement('div');
       details.className = 'cart-item__details';
-      details.append(textElement('p', 'cart-item__category', item.category));
-      details.append(textElement('h2', '', item.name));
+      const title = document.createElement('div');
+      title.className = 'cart-item__title';
+      title.append(textElement('h3', '', item.name));
+      details.append(title);
       const facts = [
         ['Marca', item.brand],
         ['Referencia', item.reference],
@@ -169,13 +170,13 @@ import './catalog.css';
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.dataset.cartAction = 'remove';
-      remove.className = 'cart-remove';
-      remove.textContent = 'Quitar';
+      remove.className = 'cart-item__delete';
+      remove.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';
       remove.setAttribute('aria-label', `Quitar ${item.name} del carrito`);
       remove.addEventListener('click', () => {
         renderAfterChange(removeFromCart(item.lineId), item.name + ' se quitó del carrito.');
       });
-      controls.append(remove);
+      title.append(remove);
       article.append(controls);
       return article;
     }
@@ -192,8 +193,8 @@ import './catalog.css';
       if (serialized === previousItems) return;
       previousItems = serialized;
       const currentIds = new Set(items.map(item => item.lineId));
-      for (const id of selected) {
-        if (!currentIds.has(id)) selected.delete(id);
+      for (const id of excluded) {
+        if (!currentIds.has(id)) excluded.delete(id);
       }
       list.replaceChildren(...items.map(renderItem));
       if (toolbar) toolbar.hidden = items.length === 0;
@@ -201,9 +202,26 @@ import './catalog.css';
       empty.hidden = items.length > 0;
       summary.hidden = items.length === 0;
 
+      if (lineId && action) {
+        const row = Array.from(list.children).find((child) => (child as HTMLElement).dataset.lineId === lineId);
+        const preferred = row?.querySelector<HTMLButtonElement>(`[data-cart-action="${action}"]:enabled`);
+        const fallback = row?.querySelector<HTMLButtonElement>('button:enabled')
+          ?? list.querySelector<HTMLButtonElement>('button:enabled')
+          ?? empty.querySelector<HTMLAnchorElement>('a');
+        (preferred ?? fallback)?.focus({ preventScroll: true });
+      }
+    }
+
+    function updateQuote(items: CartEntry[]) {
+      if (!subtotal || !waLink || !waDisabled || !waPending) return;
       const confirmedSubtotal = cartSubtotal(items);
       subtotal.hidden = typeof confirmedSubtotal !== 'number';
-      if (priceNote) priceNote.hidden = !subtotal.hidden;
+      if (priceNote) {
+        priceNote.hidden = !subtotal.hidden;
+        priceNote.textContent = items.length
+          ? 'Los precios de los productos seleccionados están pendientes de confirmación.'
+          : 'Selecciona productos para consultar por WhatsApp.';
+      }
       if (typeof confirmedSubtotal === 'number') {
         const total = subtotal.querySelector('strong');
         if (total) total.textContent = formatPrice(confirmedSubtotal);
@@ -216,28 +234,14 @@ import './catalog.css';
       if (url) waLink.href = url;
       else waLink.removeAttribute('href');
 
-      if (lineId && action) {
-        const row = Array.from(list.children).find((child) => (child as HTMLElement).dataset.lineId === lineId);
-        const preferred = row?.querySelector<HTMLButtonElement>(`[data-cart-action="${action}"]:enabled`);
-        const fallback = row?.querySelector<HTMLButtonElement>('button:enabled')
-          ?? list.querySelector<HTMLButtonElement>('button:enabled')
-          ?? empty.querySelector<HTMLAnchorElement>('a');
-        (preferred ?? fallback)?.focus({ preventScroll: true });
-      }
     }
 
     selectAll?.addEventListener('change', () => {
-      selected.clear();
-      if (selectAll.checked) {
-        root.querySelectorAll<HTMLInputElement>('[data-select-item]').forEach(checkbox => selected.add(checkbox.value));
+      excluded.clear();
+      if (!selectAll.checked) {
+        root.querySelectorAll<HTMLInputElement>('[data-select-item]').forEach(checkbox => excluded.add(checkbox.value));
       }
       updateSelection();
-    });
-
-    removeSelected?.addEventListener('click', () => {
-      const saved = removeCartLines(selected);
-      renderAfterChange(saved, 'Se quitaron los productos seleccionados.');
-      if (saved) (toolbar?.hidden ? empty?.querySelector('a') : selectAll)?.focus({ preventScroll: true });
     });
 
     window.addEventListener('storage', (event) => {
