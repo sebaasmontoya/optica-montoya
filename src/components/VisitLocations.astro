@@ -40,6 +40,15 @@ const { id } = Astro.props;
   <div class="visit-map-panel">
     <div class="visit-map" id={id} role="region" aria-label="Mapa de sedes"></div>
     <p class="visit-map-placeholder" data-map-placeholder>Mapa interactivo no disponible. Consulta la dirección en la tarjeta de la sede.</p>
+    {locations.map((location) => (
+      <div data-pin-popover hidden>
+        <figure class="visit-pin-preview">
+          <button class="visit-pin-close" type="button" aria-label="Cerrar información de la sede">×</button>
+          <img src="/images/nosotros/optical-shop-small.webp" alt="Imagen ilustrativa de una óptica" width="224" height="126" loading="lazy" />
+          <figcaption><strong>Óptica Montoya {location.name}</strong><span>{location.address} · {location.city}</span></figcaption>
+        </figure>
+      </div>
+    ))}
     <p class="visit-map-caption" data-map-caption role="status" hidden></p>
   </div>
 </div>
@@ -60,7 +69,7 @@ const { id } = Astro.props;
   .visit-card h4, .visit-card p, .visit-card ul { margin: 0; }
   .visit-address { color: var(--muted); font-size: .96rem; line-height: 1.4; }
   .visit-address strong { color: var(--ink); font-weight: 700; }
-  .visit-hours { display: grid; gap: .45rem; }
+  .visit-hours { display: grid; gap: .45rem; padding-top: .8rem; border-top: 1px solid var(--line); }
   .visit-hours h4 { color: var(--ink); font-size: .9rem; }
   .visit-hours ul { display: grid; gap: .35rem; padding: 0; list-style: none; line-height: 1.4; }
   .visit-hours li { display: flex; flex-wrap: wrap; column-gap: .6rem; color: var(--muted); font-size: .925rem; }
@@ -86,6 +95,29 @@ const { id } = Astro.props;
   .visit-map-panel [hidden] { display: none; }
   .visit-map-placeholder { align-self: center; justify-self: center; max-width: 27ch; padding: 1rem; text-align: center; }
   .visit-map-caption { margin: 0; padding: .75rem 1rem; font-size: .85rem; background: var(--surface); }
+
+  .visit-pin-preview { position: relative; width: 14rem; margin: 0; color: var(--ink); background: var(--surface); font: 400 .875rem/1.4 "DM Sans Variable", sans-serif; }
+  .visit-pin-preview img { width: 100%; height: 7.875rem; object-fit: cover; display: block; }
+  .visit-pin-preview figcaption { display: grid; gap: .2rem; padding: .65rem .8rem .75rem; }
+  .visit-pin-preview figcaption span { color: var(--muted); font-size: .75rem; }
+  .visit-map :global(.gm-style-iw-c), .visit-map :global(.gm-style-iw-tc::after) { background: var(--surface); }
+  .visit-map :global(.gm-style-iw-c) { padding: 0 !important; }
+  .visit-map :global(.gm-style-iw-d) { overflow: auto !important; background: var(--surface); }
+  .visit-pin-close {
+    position: absolute;
+    inset: .4rem .4rem auto auto;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    font: 1.35rem/1 sans-serif;
+  }
+  .visit-pin-close:focus-visible { outline-offset: 1px; }
 
   @media (min-width: 900px) {
     .visit-mobile-directions { display: none; }
@@ -114,6 +146,7 @@ const { id } = Astro.props;
     setZoom(zoom: number): void;
     data: {
       add(feature: { geometry: Location['position'] }): { setGeometry(position: Location['position']): void };
+      addListener(event: 'click', handler: () => void): void;
       setStyle(style: { title: string; clickable: boolean; icon: {
         path: string; anchor: object; fillColor: string; fillOpacity: number;
         strokeColor: string; strokeOpacity: number; strokeWeight: number; scale: number;
@@ -121,7 +154,16 @@ const { id } = Astro.props;
     };
   };
   type MapsWindow = Window & {
-    google?: { maps: { Point: new (x: number, y: number) => object; Map: new (element: HTMLElement, options: {
+    google?: { maps: { Size: new (width: number, height: number) => object;
+      InfoWindow: new (options: { pixelOffset: object; maxWidth: number; disableAutoPan: boolean; headerDisabled: boolean }) => {
+        setOptions(options: { ariaLabel: string }): void;
+        setContent(content: Node): void;
+        setPosition(position: Location['position']): void;
+        open(options: { map: MapInstance; shouldFocus: boolean }): void;
+        close(): void;
+        addListener(event: 'close', handler: () => void): void;
+      };
+      Point: new (x: number, y: number) => object; Map: new (element: HTMLElement, options: {
       center: Location['position']; zoom: number; streetViewControl: boolean; mapTypeControl: boolean; gestureHandling: 'cooperative';
     }) => MapInstance } };
     initVisitMap?: () => void;
@@ -134,16 +176,19 @@ const { id } = Astro.props;
   const placeholder = panel?.querySelector<HTMLElement>('[data-map-placeholder]');
   const caption = panel?.querySelector<HTMLElement>('[data-map-caption]');
   const buttons = root?.querySelectorAll<HTMLButtonElement>('button[data-location]');
+  const templates = panel?.querySelectorAll<HTMLElement>('[data-pin-popover]');
   const desktop = matchMedia('(min-width: 900px)');
   const key = root?.dataset.key;
 
-  if (root && panel && mapElement && placeholder && caption && buttons?.length && key) {
+  if (root && panel && mapElement && placeholder && caption && buttons?.length && templates?.length === buttons.length && key) {
     const host = window as MapsWindow;
     let started = false;
     let failed = false;
+    let closePopover: (() => void) | undefined;
 
     const showFallback = () => {
       failed = true;
+      closePopover?.();
       root.removeAttribute('data-map-enabled');
       panel.removeAttribute('data-map-ready');
       placeholder.textContent = 'Mapa interactivo no disponible. Consulta la dirección en la tarjeta de la sede.';
@@ -180,11 +225,29 @@ const { id } = Astro.props;
             });
             const marker = map.data.add({ geometry: first.position });
             let selected = first;
+            let selectedIndex = 0;
+            const popover = new maps.InfoWindow({ pixelOffset: new maps.Size(0, -35), maxWidth: 260, disableAutoPan: true, headerDisabled: true });
+            closePopover = () => popover.close();
+            let popoverOpen = false;
+            popover.addListener('close', () => { popoverOpen = false; });
+            const openPopover = () => {
+              const template = templates[selectedIndex];
+              popover.setOptions({ ariaLabel: template.querySelector('strong')?.textContent ?? selected.label });
+              const preview = template.firstElementChild!.cloneNode(true) as HTMLElement;
+              preview.querySelector('button')?.addEventListener('click', () => {
+                closePopover?.();
+                buttons[selectedIndex].focus({ preventScroll: true });
+              });
+              popover.setContent(preview);
+              popover.setPosition(selected.position);
+              popover.open({ map, shouldFocus: false });
+              popoverOpen = true;
+            };
             const stylePin = () => {
               const colors = getComputedStyle(root);
               map.data.setStyle({
                 title: selected.label,
-                clickable: false,
+                clickable: true,
                 icon: {
                   path: 'M0 0C-3 -5 -10 -12 -10 -19A10 10 0 1 1 10 -19C10 -12 3 -5 0 0Z M0 -23A4 4 0 1 0 0 -15A4 4 0 1 0 0 -23Z',
                   anchor: new maps.Point(0, 0),
@@ -197,8 +260,9 @@ const { id } = Astro.props;
                 },
               });
             };
-            const select = (button: HTMLButtonElement) => {
+            const select = (button: HTMLButtonElement, index: number, open = true) => {
               if (failed) return;
+              selectedIndex = index;
               selected = JSON.parse(button.dataset.location ?? '') as Location;
               marker.setGeometry(selected.position);
               stylePin();
@@ -206,10 +270,15 @@ const { id } = Astro.props;
               map.setCenter(selected.position);
               for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
               caption.textContent = selected.label;
+              if (open) openPopover();
             };
-            for (const button of buttons) button.addEventListener('click', () => select(button));
+            buttons.forEach((button, index) => button.addEventListener('click', () => select(button, index)));
+            map.data.addListener('click', openPopover);
+            root.addEventListener('keydown', (event) => {
+              if (event.key === 'Escape' && popoverOpen) closePopover?.();
+            });
             new MutationObserver(stylePin).observe(document.documentElement, { attributeFilter: ['data-theme'] });
-            select(buttons[0]);
+            select(buttons[0], 0, false);
             root.setAttribute('data-map-enabled', '');
             placeholder.hidden = true;
             caption.hidden = false;
