@@ -175,7 +175,7 @@ const year = new Date().getFullYear();
           return;
         }
 
-        root.dataset.themeSweep = '';
+        root.dataset.themeSweep = next;
         const transition = document.startViewTransition(() => {
           if (themeTransition === transition) setTheme(next);
         });

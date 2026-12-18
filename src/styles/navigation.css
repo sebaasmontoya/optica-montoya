@@ -239,20 +239,22 @@
 }
 
 @media (min-width: 1141px) {
-  .menu-flyout { width: 15.5rem; padding-top: .45rem; }
-  .menu-panel { gap: .2rem; padding: .35rem; border-radius: .85rem; }
+  .menu-flyout { width: 18rem; padding-top: .45rem; }
+  .menu-panel { gap: .28rem; padding: .48rem; border-radius: .85rem; }
   .menu-category {
-    grid-template-columns: 1.75rem minmax(0, 1fr);
-    gap: .6rem;
-    min-height: 2.75rem;
-    padding: .4rem .6rem;
-    font-size: .875rem;
+    grid-template-columns: 2.05rem minmax(0, 1fr);
+    gap: .7rem;
+    min-height: 3.25rem;
+    padding: .48rem .7rem;
+    font-size: .925rem;
   }
-  .menu-icon { width: 1.75rem; border-radius: .45rem; }
-  .menu-icon svg { width: 1.05rem; height: 1.05rem; }
+  .menu-icon { width: 2.05rem; border-radius: .45rem; }
+  .menu-icon svg { width: 1.2rem; height: 1.2rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root[data-theme-sweep='dark'] { --theme-sweep-start: inset(0 0 0 100%); }
+  :root[data-theme-sweep='light'] { --theme-sweep-start: inset(0 100% 0 0); }
   :root[data-theme-sweep]::view-transition { pointer-events: none; }
   :root[data-theme-sweep]::view-transition-old(root) {
     animation: none;
@@ -264,7 +266,7 @@
   }
 }
 @keyframes theme-sweep {
-  from { clip-path: inset(0 0 0 100%); }
+  from { clip-path: var(--theme-sweep-start); }
   to { clip-path: inset(0); }
 }
 
