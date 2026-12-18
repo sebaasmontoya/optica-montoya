@@ -4,7 +4,7 @@ import Layout from '../../layouts/BaseLayout.astro';
 import CatalogFilters from './CatalogFilters.astro';
 import ShowcaseProductCard from './ShowcaseProductCard.astro';
 import { getProductCategory, products, type ProductCategoryId } from '../../data/products';
-import { catalogFields, PAGE_SIZE, priceBounds, sorts } from './catalog-query';
+import { catalogFields, BATCH_SIZE, priceBounds, sorts } from './catalog-query';
 import '../drawer.css';
 import './category.css';
 
@@ -20,7 +20,6 @@ const items = products.filter(product => product.categoryId === categoryId);
 const usesDemoPrices = items.some(product => typeof product.demoPrice === 'number');
 const fields = catalogFields(categoryId, items);
 const bounds = priceBounds(items);
-const initialPages = Math.ceil(items.length / PAGE_SIZE);
 const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' productos';
 ---
 <Layout title={category.title + ' | Óptica Montoya'} description={category.description}>
@@ -44,16 +43,19 @@ const formatCount = (count: number) => count === 1 ? '1 producto' : count + ' pr
         </label>
       </div>
       <ul class="category-chips" aria-label="Filtros activos" data-chips hidden></ul>
-      <div class="category-grid" data-product-grid>
+      <div class="category-grid" id="category-product-grid" data-product-grid>
         {items.map((product, index) => (
-          <div data-card={product.id} hidden={index >= PAGE_SIZE}><ShowcaseProductCard product={product} showAvailability /></div>
+          <div data-card={product.id} hidden={index >= BATCH_SIZE}><ShowcaseProductCard product={product} showAvailability /></div>
         ))}
       </div>
       <div class="catalog-empty" data-empty hidden={items.length > 0}>
         <p>No encontramos productos con esos criterios.</p>
         <button class="category-plain" type="button" data-clear>Ver todos los productos de esta categoría</button>
       </div>
-      <nav class="category-pagination" data-pagination aria-label="Paginación" hidden={initialPages <= 1}></nav>
+      <div class="category-progress" data-progress hidden>
+        <p class="category-progress-status" data-progress-status role="status"></p>
+        <button class="category-plain" type="button" data-load-more aria-controls="category-product-grid">Cargar más productos</button>
+      </div>
       <noscript><style is:inline>[data-card][hidden] { display: block !important; }</style><p>Activa JavaScript para usar los filtros y el orden.</p></noscript>
     </section>
     <dialog class="category-dialog" data-site-drawer data-drawer-mobile-left id="catalog-filter-dialog" aria-labelledby="catalog-filter-title">
