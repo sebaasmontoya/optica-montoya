@@ -1,7 +1,7 @@
 import { dismissOnBackdrop } from './drawer';
 
 /** Bind a chooser instance to its trigger and provide the WhatsApp message for this entry point. */
-export function bindBranchChooser(dialog: HTMLDialogElement, trigger: HTMLElement, getMessage: () => string) {
+export function bindBranchChooser(dialog: HTMLDialogElement, trigger: HTMLElement, getMessage: () => string | undefined) {
   const form = dialog.querySelector('form');
   const next = dialog.querySelector<HTMLAnchorElement>('[data-branch-continue]');
   if (!form || !next) return;
@@ -10,14 +10,15 @@ export function bindBranchChooser(dialog: HTMLDialogElement, trigger: HTMLElemen
 
   function updateLink() {
     const selected = branches.find(option => option.checked);
-    if (!selected || !next) {
+    const message = selected ? getMessage() : undefined;
+    if (!selected || !message || !next) {
       next?.removeAttribute('href');
       next?.setAttribute('aria-disabled', 'true');
       return;
     }
 
     const url = new URL(selected.value);
-    url.searchParams.set('text', getMessage());
+    url.searchParams.set('text', message);
     next.href = url.href;
     next.removeAttribute('aria-disabled');
   }
@@ -33,6 +34,7 @@ export function bindBranchChooser(dialog: HTMLDialogElement, trigger: HTMLElemen
   form.addEventListener('change', updateLink);
   dialog.querySelector('[data-branch-cancel]')?.addEventListener('click', () => dialog.close());
   next.addEventListener('click', event => {
+    updateLink();
     if (!next.hasAttribute('href')) {
       event.preventDefault();
       return;
