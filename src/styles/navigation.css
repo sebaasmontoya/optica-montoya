@@ -239,13 +239,13 @@
 }
 
 @media (min-width: 1141px) {
-  .menu-flyout { width: 18rem; padding-top: .45rem; }
+  .menu-flyout { width: 19.5rem; padding-top: .45rem; }
   .menu-panel { gap: .28rem; padding: .48rem; border-radius: .85rem; }
   .menu-category {
     grid-template-columns: 2.05rem minmax(0, 1fr);
     gap: .7rem;
-    min-height: 3.25rem;
-    padding: .48rem .7rem;
+    min-height: 3.5rem;
+    padding: .5rem .8rem;
     font-size: .925rem;
   }
   .menu-icon { width: 2.05rem; border-radius: .45rem; }
