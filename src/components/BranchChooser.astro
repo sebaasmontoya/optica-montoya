@@ -1,0 +1,56 @@
+---
+import { locations } from '../data/locations';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+<dialog id={id} class="branch-chooser" data-branch-chooser aria-labelledby={id + '-title'} aria-describedby={id + '-hint'}>
+  <h2 id={id + '-title'}>Elige una sede</h2>
+  <p id={id + '-hint'}>Selecciona una sede para continuar.</p>
+  <form>
+    <fieldset>
+      <legend>Sedes disponibles</legend>
+      {locations.map(({ name, whatsapp }) => (
+        <label>
+          <input type="radio" name="branch" value={whatsapp} required />
+          {name}
+        </label>
+      ))}
+    </fieldset>
+    <div class="branch-actions">
+      <button class="branch-cancel" type="button" data-branch-cancel>Cancelar</button>
+      <a class="branch-continue" data-branch-continue aria-disabled="true" target="_blank" rel="noopener noreferrer">Continuar a WhatsApp</a>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  :global(html:has(dialog[data-branch-chooser][open])) { overflow:hidden; }
+  .branch-chooser {
+    box-sizing:border-box;
+    width:min(26rem, calc(100% - 2rem));
+    max-height:calc(100% - 2rem);
+    padding:clamp(1rem, 4vw, 1.5rem);
+    border:1px solid var(--line);
+    border-radius:1rem;
+    background:var(--surface);
+    color:var(--ink);
+    overscroll-behavior:contain;
+  }
+  .branch-chooser::backdrop { background:#080e2059; backdrop-filter:blur(5px); }
+  h2 { font-size:1.5rem; }
+  p { margin:.5rem 0 1rem; color:var(--muted); }
+  fieldset { display:grid; gap:.4rem; margin:0; padding:0; border:0; min-width:0; }
+  legend { margin-bottom:.35rem; font-weight:700; }
+  label { display:flex; min-height:44px; align-items:center; gap:.65rem; padding:.35rem .65rem; border:1px solid var(--line); border-radius:.5rem; cursor:pointer; }
+  label:has(:checked) { border-color:var(--accent); background:var(--care); }
+  input { accent-color:var(--accent); }
+  .branch-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; margin-top:1rem; }
+  .branch-actions > * { display:inline-grid; place-items:center; min-height:44px; padding:.5rem .75rem; border:1px solid var(--line); border-radius:.55rem; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+  .branch-cancel { background:var(--surface); color:var(--ink); }
+  .branch-continue { background:var(--accent); color:var(--on-accent); }
+  .branch-continue[aria-disabled="true"] { background:var(--care); color:var(--muted); cursor:default; }
+</style>
