@@ -1,0 +1,115 @@
+---
+const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo cada día.';
+---
+
+<div data-reveal>
+  <section class="philosophy" aria-labelledby="philosophy-title">
+    <div class="wrap">
+      <p class="overline">Nuestro enfoque</p>
+      <h2 id="philosophy-title" aria-label={philosophy}>{philosophy.split(' ').map((word) => <><span class="reveal-word" aria-hidden="true">{Array.from(word, (letter) => <span class="reveal-letter" data-letter={letter}><span>{letter}</span></span>)}</span>{' '}</>)}</h2>
+    </div>
+  </section>
+</div>
+
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal][data-pinned] { overflow-anchor: none; }
+  [data-reveal][data-pinned]::after { display: block; height: var(--reveal-hold); content: ''; }
+  [data-reveal][data-pinned] .philosophy { position: sticky; top: var(--reveal-pin-top); }
+}
+.philosophy { padding-block: clamp(4.5rem, 12vw, 11rem); text-align: center; }
+.philosophy h2 { max-width: 21ch; margin-inline: auto; font-size: clamp(2.25rem, 5.8vw, 5.25rem); line-height: 1.05; }
+.reveal-word { display: inline-block; white-space: nowrap; }
+.reveal-letter { display: inline-grid; justify-items: center; vertical-align: baseline; }
+.reveal-letter::before, .reveal-letter > span { grid-area: 1 / 1; }
+.reveal-letter::before { content: attr(data-letter); font-weight: 825; visibility: hidden; }
+.reveal-letter > span { font-weight: var(--letter-weight, 825); color: color-mix(in srgb, var(--reveal-muted), var(--ink) var(--letter-progress, 100%)); }
+</style>
+
+<script>
+  const reveal = document.querySelector<HTMLElement>('[data-reveal]');
+  const panel = reveal?.querySelector<HTMLElement>('.philosophy');
+  const letters = Array.from(reveal?.querySelectorAll<HTMLElement>('.reveal-letter') ?? []);
+  const firstWord = reveal?.querySelector<HTMLElement>('.reveal-word');
+  const viewport = window.visualViewport;
+  const last = letters.at(-1);
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const textMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let queued = false;
+  let lastRevealProgress = -1;
+  let startTop = 0;
+  let distance = 1;
+  let canReveal = false;
+  const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+  function renderScroll() {
+    queued = false;
+    if (!reveal || !textMotion.matches || !canReveal) return;
+
+    const progress = clamp((startTop - reveal.getBoundingClientRect().top) / distance);
+    if (progress === lastRevealProgress) return;
+
+    lastRevealProgress = progress;
+    letters.forEach((letter, index) => {
+      const emphasis = clamp(progress * letters.length - index);
+      letter.style.setProperty('--letter-weight', String(440 + 385 * emphasis));
+      letter.style.setProperty('--letter-progress', (100 * emphasis) + '%');
+    });
+  }
+
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(renderScroll);
+  }
+
+  function measureReveal() {
+    if (!reveal || !panel || !firstWord || !last) return;
+
+    // Words are inline blocks with one shared baseline per line.
+    const firstLine = firstWord.getBoundingClientRect();
+    const viewportTop = viewport?.offsetTop ?? 0;
+    const viewportBottom = Math.min(innerHeight, viewportTop + (viewport?.height ?? innerHeight));
+    const visibleTop = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0);
+    canReveal = firstLine.height <= viewportBottom - visibleTop;
+    if (!textMotion.matches || !canReveal) {
+      reveal.removeAttribute('data-pinned');
+      lastRevealProgress = -1;
+      for (const letter of letters) {
+        letter.style.removeProperty('--letter-weight');
+        letter.style.removeProperty('--letter-progress');
+      }
+      return;
+    }
+
+    const panelTop = panel.getBoundingClientRect().top;
+    const firstTop = firstLine.top - panelTop;
+    const lastLine = last.getBoundingClientRect();
+    const lastBottom = lastLine.bottom - panelTop;
+
+    startTop = viewportBottom - (firstLine.bottom - panelTop);
+    // Keep the previous scroll distance from the section entrance to the final line.
+    distance = innerHeight * .36 + lastBottom - lastLine.height / 2;
+    const endTop = startTop - distance;
+    const centeredTop = (viewportBottom + visibleTop - firstTop - lastBottom) / 2;
+    const pinTop = Math.min(viewportBottom - lastBottom - 12, centeredTop + innerHeight * .12);
+    const fits = lastBottom - firstTop <= viewportBottom - visibleTop - 24;
+    const hold = fits ? Math.max(0, pinTop - endTop) : 0;
+    reveal.style.setProperty('--reveal-pin-top', pinTop + 'px');
+    reveal.style.setProperty('--reveal-hold', hold + 'px');
+    reveal.toggleAttribute('data-pinned', hold > 0);
+    schedule();
+  }
+
+  if (panel) {
+    const observer = new ResizeObserver(measureReveal);
+    observer.observe(panel);
+    if (header) observer.observe(header);
+  }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', measureReveal);
+  viewport?.addEventListener('resize', measureReveal);
+  viewport?.addEventListener('scroll', measureReveal);
+  textMotion.addEventListener('change', measureReveal);
+  measureReveal();
+</script>
