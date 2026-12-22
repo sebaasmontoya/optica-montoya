@@ -56,32 +56,44 @@
 }
 .section-space { padding-block: clamp(2.6rem, 6vw, 5.5rem); }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 1.7rem; }
+.care-frame {
+  padding: clamp(.3rem, .8vw, .55rem);
+  border-radius: 1.55rem;
+  background:
+    radial-gradient(ellipse at 90% 12%, var(--glow), transparent 55%),
+    linear-gradient(115deg, var(--surface), var(--care) 65%, var(--bg));
+}
 .care-panel {
   position: relative;
   isolation: isolate;
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: clamp(1.15rem, 3vw, 2.25rem);
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: clamp(1.4rem, 4vw, 3.2rem);
   overflow: hidden;
-  border: 1px solid var(--accent);
-  border-radius: 1rem;
-  background: var(--surface);
-  text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--line) 68%, transparent);
+  border-radius: 1.2rem;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--surface) 78%, transparent), color-mix(in srgb, var(--care) 55%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 80%, transparent), 0 .65rem 1.8rem color-mix(in srgb, var(--blue-800) 9%, transparent);
+  backdrop-filter: blur(12px);
 }
 .care-panel::before {
   position: absolute;
   z-index: -1;
   inset: 0;
   content: '';
-  background: radial-gradient(23rem circle at var(--glow-x, 68%) var(--glow-y, 25%), var(--glow), transparent 75%);
+  background: radial-gradient(20rem circle at var(--glow-x, 72%) var(--glow-y, 20%), var(--glow), transparent 72%);
   opacity: 0;
-  transition: opacity .2s;
 }
-.care-panel:is(:hover,:focus-within)::before { opacity: 1; }
-.care-copy { align-self: center; }
+.care-panel:is(:hover, :focus-within)::before { opacity: .55; }
+@media (prefers-reduced-motion: no-preference) {
+  .care-panel::before { transition: opacity .2s ease; }
+}
 .care-copy h2 { font-size: clamp(1.45rem, 3.1vw, 2.6rem); }
-.care-panel p { margin: .55rem 0 0; }
-.care-cta { margin-top: 1rem; }
+.care-panel p { margin: .55rem 0 0; color: var(--muted); }
+.care-cta { flex-shrink: 0; }
 @media (max-width: 380px) {
   .opening-copy { padding-inline: 0; }
 }
