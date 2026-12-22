@@ -47,13 +47,16 @@ const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo ca
     let touchY: number | undefined;
 
     function paint(progress: number) {
-      if (progress === painted) return;
-      painted = progress;
-      letters.forEach((letter, index) => {
-        const emphasis = Math.min(1, Math.max(0, progress * letters.length - index));
-        letter.style.setProperty('--letter-weight', String(440 + 385 * emphasis));
-        letter.style.setProperty('--letter-progress', (100 * emphasis) + '%');
-      });
+      const next = progress * letters.length;
+      if (next === painted) return;
+      const start = painted < 0 ? 0 : Math.floor(Math.min(next, painted));
+      const end = painted < 0 ? letters.length : Math.ceil(Math.max(next, painted));
+      for (let index = start; index < end; index++) {
+        const emphasis = Math.min(1, Math.max(0, next - index));
+        letters[index].style.setProperty('--letter-weight', String(440 + 385 * emphasis));
+        letters[index].style.setProperty('--letter-progress', (100 * emphasis) + '%');
+      }
+      painted = next;
     }
 
     function unlock() {
@@ -63,26 +66,31 @@ const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo ca
     }
 
     function finish() {
+      paint(1);
       listeners.abort();
       unlock();
-      for (const letter of letters) {
-        letter.style.removeProperty('--letter-weight');
-        letter.style.removeProperty('--letter-progress');
-      }
     }
 
     function advance(delta: number, event: Event) {
       if (!locked || !delta) return;
+      const next = accumulated + delta;
+      const remainder = next - distance;
       if (event.cancelable) event.preventDefault();
-      accumulated = Math.min(distance, Math.max(pinDistance, accumulated + delta));
-      if (accumulated === distance) {
+
+      if (remainder >= 0) {
         finish();
-      } else {
-        paint(accumulated / distance);
-        if (accumulated === pinDistance && delta < 0) {
-          readyToLock = false;
-          unlock();
+        // The input that completes the reveal can also carry the page past it.
+        if (event.defaultPrevented && remainder > 0) {
+          scrollBy({ top: remainder, behavior: 'instant' });
         }
+        return;
+      }
+
+      accumulated = Math.max(pinDistance, next);
+      paint(accumulated / distance);
+      if (accumulated === pinDistance && delta < 0) {
+        readyToLock = false;
+        unlock();
       }
     }
 
