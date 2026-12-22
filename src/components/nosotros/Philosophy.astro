@@ -36,9 +36,12 @@ const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo ca
     const viewport = window.visualViewport;
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const listeners = new AbortController();
-    let frame = 0;
-    let startedAt: number | undefined;
-    const duration = 1100;
+    const root = document.documentElement;
+    let locked = false;
+    let readyToLock = true;
+    let accumulated = 0;
+    let distance = 1;
+    let touchY: number | undefined;
 
     function paint(progress: number) {
       letters.forEach((letter, index) => {
@@ -48,59 +51,98 @@ const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo ca
       });
     }
 
-    function finish() {
-      cancelAnimationFrame(frame);
-      listeners.abort();
+    function unlock() {
+      locked = false;
       reveal?.removeAttribute('data-reveal-locked');
-      document.documentElement.style.removeProperty('--reveal-scrollbar-width');
+      root.style.removeProperty('--reveal-scrollbar-width');
+    }
+
+    function finish() {
+      listeners.abort();
+      unlock();
       for (const letter of letters) {
         letter.style.removeProperty('--letter-weight');
         letter.style.removeProperty('--letter-progress');
       }
     }
 
-    function animate(time: number) {
-      startedAt ??= time;
-      const progress = Math.min(1, (time - startedAt) / duration);
-      if (progress === 1) {
+    function advance(delta: number, event: Event) {
+      if (!locked || !delta) return;
+      if (event.cancelable) event.preventDefault();
+      accumulated = Math.min(distance, Math.max(0, accumulated + delta));
+      if (accumulated === distance) {
         finish();
-        return;
+      } else {
+        paint(accumulated / distance);
+        if (accumulated === 0 && delta < 0) {
+          readyToLock = false;
+          unlock();
+        }
       }
-      paint(progress);
-      frame = requestAnimationFrame(animate);
     }
 
     function checkVisibility() {
-      if (!reveal || !heading || !eyebrow || reveal.hasAttribute('data-reveal-locked')) return;
+      if (!reveal || !heading || !eyebrow || locked) return;
       const viewportTop = viewport?.offsetTop ?? 0;
-      const viewportBottom = viewportTop + (viewport?.height ?? innerHeight);
+      const viewportHeight = viewport?.height ?? innerHeight;
+      const viewportBottom = viewportTop + viewportHeight;
       const visibleTop = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0);
-      const top = eyebrow.getBoundingClientRect().top;
-      const bottom = heading.getBoundingClientRect().bottom;
+      const bounds = heading.getBoundingClientRect();
+      const eyebrowTop = eyebrow.getBoundingClientRect().top;
       const available = viewportBottom - visibleTop;
-      const contentHeight = bottom - top;
 
-      if (!motion.matches || contentHeight > available || top < visibleTop) {
+      if (bounds.bottom - eyebrowTop > available || bounds.bottom <= visibleTop) {
         finish();
         return;
       }
 
-      const breathingRoom = Math.min(48, available * .07, (available - contentHeight) / 2);
-      if (bottom > viewportBottom - breathingRoom || document.querySelector('dialog[open]')) return;
+      const center = (bounds.top + bounds.bottom) / 2;
+      const target = Math.max(viewportTop + viewportHeight / 2, visibleTop + center - eyebrowTop);
+      const offset = center - target;
+      if (offset > 1) {
+        readyToLock = true;
+        return;
+      }
+      if (!readyToLock || document.querySelector('dialog[open]')) return;
 
-      const scrollbarWidth = innerWidth - document.documentElement.clientWidth;
-      document.documentElement.style.setProperty('--reveal-scrollbar-width', scrollbarWidth + 'px');
+      distance = Math.min(400, Math.max(260, viewportHeight * .48));
+      locked = true;
+      const scrollbarWidth = innerWidth - root.clientWidth;
+      root.style.setProperty('--reveal-scrollbar-width', scrollbarWidth + 'px');
       reveal.setAttribute('data-reveal-locked', '');
-      frame = requestAnimationFrame(animate);
+      if (Math.abs(offset) > 1) scrollBy({ top: offset, behavior: 'instant' });
     }
 
     if (motion.matches) {
+      const options = { signal: listeners.signal };
       paint(0);
-      addEventListener('scroll', checkVisibility, { passive: true, signal: listeners.signal });
-      addEventListener('resize', checkVisibility, { signal: listeners.signal });
-      addEventListener('pagehide', finish, { signal: listeners.signal });
-      viewport?.addEventListener('resize', checkVisibility, { signal: listeners.signal });
-      motion.addEventListener('change', finish, { signal: listeners.signal });
+      addEventListener('scroll', checkVisibility, { ...options, passive: true });
+      addEventListener('resize', () => locked ? finish() : checkVisibility(), options);
+      addEventListener('pagehide', finish, options);
+      motion.addEventListener('change', finish, options);
+      addEventListener('wheel', (event) => {
+        if (event.ctrlKey) return;
+        const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+        advance(event.deltaY * units, event);
+      }, { ...options, passive: false });
+      addEventListener('touchstart', (event) => {
+        touchY = event.touches.length === 1 ? event.touches[0].clientY : undefined;
+      }, { ...options, passive: true });
+      addEventListener('touchmove', (event) => {
+        const nextY = event.touches.length === 1 ? event.touches[0].clientY : undefined;
+        if (touchY !== undefined && nextY !== undefined) advance(touchY - nextY, event);
+        touchY = nextY;
+      }, { ...options, passive: false });
+      addEventListener('keydown', (event) => {
+        if (!locked || event.defaultPrevented) return;
+        if (['Escape', 'Tab', 'Home', 'End'].includes(event.key)) {
+          finish();
+          return;
+        }
+        const step = { ArrowDown: 40, ArrowUp: -40, PageDown: innerHeight, PageUp: -innerHeight }[event.key];
+        const delta = event.key === ' ' ? (event.shiftKey ? -innerHeight : innerHeight) : step;
+        if (delta !== undefined) advance(delta, event);
+      }, options);
       checkVisibility();
     }
   }
