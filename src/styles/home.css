@@ -138,9 +138,6 @@
   .category-card { transition: flex-grow .35s ease; }
   .category-card:is(:hover, :focus-visible) { flex-grow: 1.65; }
 }
-.final-action { display: flex; gap: 1.2rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: clamp(1.25rem, 4vw, 3.5rem); border-radius: 1rem; background: var(--blue-900); color: #fff; }
-.final-action p { margin-bottom: 0; color: #caf0f8; }
-.final-action .primary { background: #caf0f8; color: #03045e; border-color: #caf0f8; }
 @media (max-width: 760px) {
   .care-panel { min-height: 13rem; }
 }
