@@ -25,7 +25,7 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
     <div class="opening-copy">
       <h1 id="hero-title">El cuidado de tus ojos empieza aquí.</h1>
       <p>Orientación para cuidar tu visión y encontrar las gafas que necesitas en tu día a día.</p>
-      <div class="actions"><a class="primary" href="/contacto?consulta=examen">Solicitar un examen visual <span aria-hidden="true">↗</span></a><a class="secondary" href={opticalCategory.href}>Ver gafas oftálmicas</a></div>
+      <div class="actions"><a class="primary" href="/contacto?consulta=examen">Solicitar un examen visual</a><a class="secondary" href={opticalCategory.href}>Ver gafas oftálmicas</a></div>
     </div>
     <div class="optical-scene">
       <div class="glasses-shadow" aria-hidden="true"></div>
@@ -69,17 +69,20 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
   </section>
 
   <section class="wrap section-space" id="sedes">
-    <div class="section-heading"><h2>Visítanos</h2><a class="inline-link" href="/contacto">Ver contacto ↗</a></div>
+    <div class="section-heading"><h2>Visítanos</h2><a class="secondary" href="/contacto">Ver contacto</a></div>
     <VisitLocations id="home-visit-map" />
   </section>
 
-  <p slot="footer-credit" class="glasses-credit">
+  <div slot="footer-credit" class="homepage-credits">
+    <p>
     Modelo 3D:
     <a href="https://sketchfab.com/3d-models/pervert-glasses-4-431e22ec077c4f91b65958e1c36b9bfe">Pervert Glasses 4</a> ·
     <a href="https://sketchfab.com/vmmaniac">Roberto Domínguez</a> ·
     <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a> ·
     <a href="/images/home/FLOATING-GLASSES-SOURCES.md">Adaptación web</a>
-  </p>
+    </p>
+    <p>Contornos adaptados de <a href="https://www.geoboundaries.org/api/current/gbOpen/COL/ADM2/">DANE vía geoBoundaries</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Recorrido ilustrativo, sin escala</p>
+  </div>
 </Layout>
 <script>
   if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
