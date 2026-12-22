@@ -4,6 +4,7 @@ import FloatingGlasses from '../components/FloatingGlasses.jsx';
 import BrandCarousel from '../components/BrandCarousel.astro';
 import VisitLocations from '../components/VisitLocations.astro';
 import Journey from '../components/nosotros/Journey.astro';
+import JourneyCredit from '../components/nosotros/JourneyCredit.astro';
 import FeaturedProducts from '../components/FeaturedProducts.astro';
 import { productCategories } from '../data/products';
 import '../styles/home.css';
@@ -81,7 +82,7 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
     <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a> ·
     <a href="/images/home/FLOATING-GLASSES-SOURCES.md">Adaptación web</a>
     </p>
-    <p>Contornos adaptados de <a href="https://www.geoboundaries.org/api/current/gbOpen/COL/ADM2/">DANE vía geoBoundaries</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Recorrido ilustrativo, sin escala</p>
+    <JourneyCredit />
   </div>
 </Layout>
 <script>

@@ -1,5 +1,6 @@
 ---
-import Philosophy from '../components/nosotros/Philosophy.astro';
+import Journey from '../components/nosotros/Journey.astro';
+import JourneyCredit from '../components/nosotros/JourneyCredit.astro';
 import Values from '../components/nosotros/Values.astro';
 import Layout from '../layouts/BaseLayout.astro';
 
@@ -34,7 +35,7 @@ const team = [
       </figure>
     </div>
   </section>
-  <Philosophy />
+  <Journey />
   <section class="about wrap" aria-labelledby="history-title">
     <h2 id="history-title">Nuestra historia</h2>
     <article class="chapter">
@@ -61,6 +62,7 @@ const team = [
     </div>
   </section>
   <Values />
+  <JourneyCredit slot="footer-credit" />
 </Layout>
 
 <style>
