@@ -12,10 +12,9 @@ const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo ca
 </div>
 
 <style>
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal][data-pinned] { overflow-anchor: none; }
-  [data-reveal][data-pinned]::after { display: block; height: var(--reveal-hold); content: ''; }
-  [data-reveal][data-pinned] .philosophy { position: sticky; top: var(--reveal-pin-top); }
+:global(html:has([data-reveal-locked])) {
+  overflow-y: hidden;
+  padding-inline-end: var(--reveal-scrollbar-width, 0px);
 }
 .philosophy { padding-block: clamp(4.5rem, 12vw, 11rem); text-align: center; }
 .philosophy h2 { max-width: 21ch; margin-inline: auto; font-size: clamp(2.25rem, 5.8vw, 5.25rem); line-height: 1.05; }
@@ -28,89 +27,81 @@ const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo ca
 
 <script>
   const reveal = document.querySelector<HTMLElement>('[data-reveal]');
-  const panel = reveal?.querySelector<HTMLElement>('.philosophy');
-  const letters = Array.from(reveal?.querySelectorAll<HTMLElement>('.reveal-letter') ?? []);
-  const firstWord = reveal?.querySelector<HTMLElement>('.reveal-word');
-  const viewport = window.visualViewport;
-  const last = letters.at(-1);
-  const header = document.querySelector<HTMLElement>('.site-header');
-  const textMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-  let queued = false;
-  let lastRevealProgress = -1;
-  let startTop = 0;
-  let distance = 1;
-  let canReveal = false;
-  const clamp = (value: number) => Math.min(1, Math.max(0, value));
+  const heading = reveal?.querySelector<HTMLElement>('h2');
+  const eyebrow = reveal?.querySelector<HTMLElement>('.overline');
 
-  function renderScroll() {
-    queued = false;
-    if (!reveal || !textMotion.matches || !canReveal) return;
+  if (reveal && heading && eyebrow) {
+    const letters = Array.from(heading.querySelectorAll<HTMLElement>('.reveal-letter > span'));
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const viewport = window.visualViewport;
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const listeners = new AbortController();
+    let frame = 0;
+    let startedAt: number | undefined;
+    const duration = 1100;
 
-    const progress = clamp((startTop - reveal.getBoundingClientRect().top) / distance);
-    if (progress === lastRevealProgress) return;
+    function paint(progress: number) {
+      letters.forEach((letter, index) => {
+        const emphasis = Math.min(1, Math.max(0, progress * letters.length - index));
+        letter.style.setProperty('--letter-weight', String(440 + 385 * emphasis));
+        letter.style.setProperty('--letter-progress', (100 * emphasis) + '%');
+      });
+    }
 
-    lastRevealProgress = progress;
-    letters.forEach((letter, index) => {
-      const emphasis = clamp(progress * letters.length - index);
-      letter.style.setProperty('--letter-weight', String(440 + 385 * emphasis));
-      letter.style.setProperty('--letter-progress', (100 * emphasis) + '%');
-    });
-  }
-
-  function schedule() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(renderScroll);
-  }
-
-  function measureReveal() {
-    if (!reveal || !panel || !firstWord || !last) return;
-
-    // Words are inline blocks with one shared baseline per line.
-    const firstLine = firstWord.getBoundingClientRect();
-    const viewportTop = viewport?.offsetTop ?? 0;
-    const viewportBottom = Math.min(innerHeight, viewportTop + (viewport?.height ?? innerHeight));
-    const visibleTop = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0);
-    canReveal = firstLine.height <= viewportBottom - visibleTop;
-    if (!textMotion.matches || !canReveal) {
-      reveal.removeAttribute('data-pinned');
-      lastRevealProgress = -1;
+    function finish() {
+      cancelAnimationFrame(frame);
+      listeners.abort();
+      reveal?.removeAttribute('data-reveal-locked');
+      document.documentElement.style.removeProperty('--reveal-scrollbar-width');
       for (const letter of letters) {
         letter.style.removeProperty('--letter-weight');
         letter.style.removeProperty('--letter-progress');
       }
-      return;
     }
 
-    const panelTop = panel.getBoundingClientRect().top;
-    const firstTop = firstLine.top - panelTop;
-    const lastLine = last.getBoundingClientRect();
-    const lastBottom = lastLine.bottom - panelTop;
+    function animate(time: number) {
+      startedAt ??= time;
+      const progress = Math.min(1, (time - startedAt) / duration);
+      if (progress === 1) {
+        finish();
+        return;
+      }
+      paint(progress);
+      frame = requestAnimationFrame(animate);
+    }
 
-    const revealDelay = Math.min(64, (viewportBottom - visibleTop) * .07);
-    startTop = viewportBottom - (firstLine.bottom - panelTop) - revealDelay;
-    // Keep the same scroll distance for the reveal after the delayed start.
-    distance = innerHeight * .36 + lastBottom - lastLine.height / 2;
-    const endTop = startTop - distance;
-    const centeredTop = (viewportBottom + visibleTop - firstTop - lastBottom) / 2;
-    const pinTop = Math.min(viewportBottom - lastBottom - 12, centeredTop + innerHeight * .12);
-    const fits = lastBottom - firstTop <= viewportBottom - visibleTop - 24;
-    const hold = fits ? Math.max(0, pinTop - endTop) : 0;
-    reveal.style.setProperty('--reveal-pin-top', pinTop + 'px');
-    reveal.style.setProperty('--reveal-hold', hold + 'px');
-    reveal.toggleAttribute('data-pinned', hold > 0);
-    schedule();
-  }
+    function checkVisibility() {
+      if (!reveal || !heading || !eyebrow || reveal.hasAttribute('data-reveal-locked')) return;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (viewport?.height ?? innerHeight);
+      const visibleTop = Math.max(viewportTop, header?.getBoundingClientRect().bottom ?? 0);
+      const top = eyebrow.getBoundingClientRect().top;
+      const bottom = heading.getBoundingClientRect().bottom;
+      const available = viewportBottom - visibleTop;
+      const contentHeight = bottom - top;
 
-  if (panel) {
-    const observer = new ResizeObserver(measureReveal);
-    observer.observe(panel);
-    if (header) observer.observe(header);
+      if (!motion.matches || contentHeight > available || top < visibleTop) {
+        finish();
+        return;
+      }
+
+      const breathingRoom = Math.min(48, available * .07, (available - contentHeight) / 2);
+      if (bottom > viewportBottom - breathingRoom || document.querySelector('dialog[open]')) return;
+
+      const scrollbarWidth = innerWidth - document.documentElement.clientWidth;
+      document.documentElement.style.setProperty('--reveal-scrollbar-width', scrollbarWidth + 'px');
+      reveal.setAttribute('data-reveal-locked', '');
+      frame = requestAnimationFrame(animate);
+    }
+
+    if (motion.matches) {
+      paint(0);
+      addEventListener('scroll', checkVisibility, { passive: true, signal: listeners.signal });
+      addEventListener('resize', checkVisibility, { signal: listeners.signal });
+      addEventListener('pagehide', finish, { signal: listeners.signal });
+      viewport?.addEventListener('resize', checkVisibility, { signal: listeners.signal });
+      motion.addEventListener('change', finish, { signal: listeners.signal });
+      checkVisibility();
+    }
   }
-  addEventListener('scroll', schedule, { passive: true });
-  addEventListener('resize', measureReveal);
-  viewport?.addEventListener('resize', measureReveal);
-  viewport?.addEventListener('scroll', measureReveal);
-  textMotion.addEventListener('change', measureReveal);
-  measureReveal();
 </script>
