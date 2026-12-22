@@ -1,8 +1,14 @@
 ---
 import { pereira, cartago } from './outlines';
+
+interface Props {
+  releaseOnArrival?: boolean;
+}
+
+const { releaseOnArrival = false } = Astro.props;
 const route = 'M150 129 C300 24 400 275 614 107';
 ---
-<section aria-labelledby="journey-title">
+<section aria-labelledby="journey-title" data-release-on-arrival={releaseOnArrival ? "" : undefined}>
   <div class="stage wrap">
     <h2 id="journey-title">Trayectoria</h2>
     <svg viewBox="0 0 780 332" role="img" aria-label="Trayectoria de Óptica Montoya: Pereira, 2011; Cartago, 2019.">
@@ -70,7 +76,16 @@ const route = 'M150 129 C300 24 400 275 614 107';
   }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (min-height: 420px) {
-      section { height: 190svh; view-timeline-inset: 0; view-timeline-name: --journey; }
+      section {
+        --release-progress: 1;
+        --arrival-start: calc(86% / var(--release-progress));
+        --arrival-end: calc(96% / var(--release-progress));
+        height: calc(100svh + 90svh * var(--release-progress));
+        view-timeline-inset: 0;
+        view-timeline-name: --journey;
+      }
+      /* End the pin at the same scroll distance as the baseline arrival. */
+      section[data-release-on-arrival] { --release-progress: .96; }
       .stage { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding: clamp(4.25rem, 12svh, 5.5rem) 0 .75rem; }
       .stage svg { max-height: 36svh; }
       .trace { animation: draw linear both; }
@@ -79,8 +94,8 @@ const route = 'M150 129 C300 24 400 275 614 107';
       .year text { animation: highlight-year-text linear both; }
       .year.origin-year :is(rect, text) { animation-direction: reverse; }
       .trace, .arrival, .year :is(rect, text) { animation-timeline: --journey; }
-      .trace { animation-range: contain 0% contain 86%; }
-      .arrival, .year :is(rect, text) { animation-range: contain 86% contain 96%; }
+      .trace { animation-range: contain 0% contain var(--arrival-start); }
+      .arrival, .year :is(rect, text) { animation-range: contain var(--arrival-start) contain var(--arrival-end); }
     }
   }
 </style>
