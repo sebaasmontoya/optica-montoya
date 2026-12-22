@@ -40,23 +40,21 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
     <FeaturedProducts />
   </div></section>
 
-  <div class="wrap section-space catalog-journey">
-    <section class="category-cards" aria-labelledby="categories-title">
-      <h2 class="category-heading" id="categories-title">Nuestro catálogo</h2>
-      <div class="category-row">
-        {categories.map(({ title, image, href }) => (
-          <a class="category-card" href={href}>
-            <span class="category-card-face">
-              <img src={image} alt="" loading="lazy" decoding="async" />
-              <span class="category-card-title">{title}</span>
-            </span>
-          </a>
-        ))}
-      </div>
-    </section>
+  <section class="wrap section-space category-cards" aria-labelledby="categories-title">
+    <h2 class="category-heading" id="categories-title">Nuestro catálogo</h2>
+    <div class="category-row">
+{categories.map(({ title, image, href }) => (
+      <a class="category-card" href={href}>
+        <span class="category-card-face">
+          <img src={image} alt="" loading="lazy" decoding="async" />
+          <span class="category-card-title">{title}</span>
+        </span>
+      </a>
+    ))}
+    </div>
+  </section>
 
-    <Journey />
-  </div>
+  <Journey />
 
   <section class="wrap section-space" id="servicios" aria-labelledby="care-title">
     <div class="care-frame">
@@ -64,8 +62,8 @@ const opticalCategory = productCategories.find((category) => category.id === 'ga
         <div class="care-copy">
           <h2 id="care-title">Consulta de salud visual</h2>
           <p>Pregunta por la atención disponible y cómo programar una visita.</p>
+          <a class="primary care-cta" href="/contacto?consulta=examen">Agendar ahora</a>
         </div>
-        <a class="primary care-cta" href="/contacto?consulta=examen">Agendar ahora</a>
       </div>
     </div>
   </section>
