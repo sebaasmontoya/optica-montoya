@@ -87,8 +87,9 @@ const philosophy = 'Cuidar tu visión empieza por entender cómo ves el mundo ca
     const lastLine = last.getBoundingClientRect();
     const lastBottom = lastLine.bottom - panelTop;
 
-    startTop = viewportBottom - (firstLine.bottom - panelTop);
-    // Keep the previous scroll distance from the section entrance to the final line.
+    const revealDelay = Math.min(64, (viewportBottom - visibleTop) * .07);
+    startTop = viewportBottom - (firstLine.bottom - panelTop) - revealDelay;
+    // Keep the same scroll distance for the reveal after the delayed start.
     distance = innerHeight * .36 + lastBottom - lastLine.height / 2;
     const endTop = startTop - distance;
     const centeredTop = (viewportBottom + visibleTop - firstTop - lastBottom) / 2;
