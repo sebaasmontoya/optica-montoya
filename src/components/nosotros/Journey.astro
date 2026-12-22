@@ -5,7 +5,7 @@ const route = 'M150 129 C300 24 400 275 614 107';
 <section aria-labelledby="journey-title">
   <div class="stage wrap">
     <h2 id="journey-title">Trayectoria</h2>
-    <svg viewBox="0 0 780 280" aria-hidden="true">
+    <svg viewBox="0 0 780 300" role="img" aria-label="Trayectoria de Óptica Montoya: Pereira, 2011; Cartago, 2019.">
       <path d={pereira} /><path d={cartago} />
       <path class="trail" d={route} stroke-dasharray="5 8" />
       <path class="trail trace" d={route} pathLength="1" />
@@ -13,6 +13,8 @@ const route = 'M150 129 C300 24 400 275 614 107';
       <circle class="arrival" cx="614" cy="107" r="10" />
       <text x="150" y="96">Pereira</text>
       <text x="614" y="74">Cartago</text>
+      <text class="year" x="150" y="250">2011</text>
+      <text class="year destination-year" x="614" y="288">2019</text>
     </svg>
   </div>
 </section>
@@ -45,20 +47,22 @@ const route = 'M150 129 C300 24 400 275 614 107';
     stroke-width: 7;
     paint-order: stroke;
   }
+  .year { font-variant-numeric: tabular-nums; }
   @media (max-width: 760px) { text { font-size: 36px; } }
   @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes arrive { to { stroke: var(--blue-400); stroke-width: 9; } }
+  @keyframes reveal-year { from { opacity: 0; } to { opacity: 1; } }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (min-height: 420px) {
       section { height: 190svh; view-timeline-inset: 0; view-timeline-name: --journey; }
       .stage { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; padding: clamp(4.25rem, 12svh, 5.5rem) 0 .75rem; }
       .stage svg { max-height: 36svh; }
-      .trace, .arrival {
-        animation: draw linear both;
-        animation-timeline: --journey;
-        animation-range: contain 0% contain 86%;
-      }
-      .arrival { animation-name: arrive; animation-range: contain 86% contain 96%; }
+      .trace { animation: draw linear both; }
+      .arrival { animation: arrive linear both; }
+      .destination-year { animation: reveal-year linear both; }
+      .trace, .arrival, .destination-year { animation-timeline: --journey; }
+      .trace { animation-range: contain 0% contain 86%; }
+      .arrival, .destination-year { animation-range: contain 86% contain 96%; }
     }
   }
 </style>
